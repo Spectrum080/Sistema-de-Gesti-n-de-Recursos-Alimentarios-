@@ -1,78 +1,109 @@
+<!-- Hereda la estructura general, menú lateral y estilos base de la plantilla dashboard.html -->
 {% extends "users/dashboard.html" %}
 
+<!-- Sobrescribe el bloque 'title' para mostrar este título en la pestaña del navegador -->
 {% block title %}Cargar Donaciones - Hambre Cero{% endblock %}
 
+<!-- Abre el bloque 'contenido' definido en dashboard.html donde se insertará toda esta vista -->
 {% block contenido %}
 
+<!-- Importa las tipografías 'Outfit' y 'Plus Jakarta Sans' desde Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 
+<!-- Contenedor general con fondo gris azulado claro (#f4f6fc), relleno de 20px y fuente principal -->
 <div style="background:#f4f6fc; padding:20px; font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
 
     <!-- ================= BANNER ================= -->
+    <!-- Encabezado visual con degradado azul/morado, esquinas redondeadas (20px), sombra y ancho máximo de 700px -->
     <section style="position:relative; max-width:700px; margin:0 auto 20px; padding:24px 28px 28px; border-radius:20px; color:#fff; overflow:hidden; background:linear-gradient(135deg,#3a46c4 0%,#5563e8 55%,#7b8aff 100%); box-shadow:0 12px 28px rgba(85,99,232,0.28); box-sizing:border-box;">
 
+        <!-- Etiqueta superior tipo píldora semitransparente en mayúsculas -->
         <span style="display:inline-block; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.18); font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase;">
             Donación segura y rápida
         </span>
 
+        <!-- Título principal del banner usando la tipografía 'Outfit' a 34px -->
         <h1 style="margin:14px 0 6px; font-family:'Outfit',sans-serif; font-size:34px; font-weight:700; line-height:1.1; color:#fff;">
             Registra un Aporte de Comida
         </h1>
 
+        <!-- Párrafo descriptivo del propósito de la donación -->
         <p style="margin:0; max-width:480px; font-size:15px; line-height:1.45; opacity:0.95;">
             Evita el desperdicio de alimentos. Tu donación conectará directamente con comedores comunitarios y personas que lo necesitan.
         </p>
 
+        <!-- Gráfico vectorial (SVG) decorativo de un tenedor rotado 18 grados en la esquina inferior derecha -->
         <svg viewBox="0 0 64 120" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"
              style="position:absolute; right:30px; bottom:-18px; width:70px; height:130px; opacity:0.25; transform:rotate(18deg);">
+            <!-- Dientes laterales del tenedor -->
             <path d="M12 8 V40 M52 8 V40" stroke-width="6"/>
+            <!-- Base curva del tenedor -->
             <path d="M12 38 C12 52 22 58 32 58 C42 58 52 52 52 38" stroke-width="6"/>
+            <!-- Diente central y mango del tenedor -->
             <path d="M32 8 V112" stroke-width="7"/>
         </svg>
     </section>
 
     <!-- ================= FORMULARIO ================= -->
+    <!-- Tarjeta blanca principal centrada que envuelve todo el formulario -->
     <main style="width:100%; max-width:700px; background:#fff; padding:40px 45px; border-radius:20px; box-shadow:0 10px 28px rgba(30,40,120,0.08); box-sizing:border-box; margin:0 auto;">
 
+        <!-- Formulario configurado para enviar datos por POST a la misma URL y soportar archivos/imágenes -->
         <form method="post" action="" enctype="multipart/form-data" id="formDonacion">
 
+            <!-- Token de seguridad obligatorio de Django contra ataques CSRF -->
             {% csrf_token %}
 
-            <!-- SECCIÓN 1 -->
+            <!-- SECCIÓN 1: DATOS DEL DONANTE -->
             <div style="margin-bottom:30px;">
+                <!-- Subtítulo alineado horizontalmente con un ícono de usuario -->
                 <h2 style="display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:800; color:#2b3044; margin:0 0 16px;">
+                    <!-- Ícono vectorial de perfil de usuario -->
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="#5563e8" aria-hidden="true" style="flex-shrink:0;">
                         <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 14.2a8 8 0 0 1-6-2.7c.03-2 4-3.1 6-3.1s5.97 1.1 6 3.1a8 8 0 0 1-6 2.7z"/>
                     </svg>
                     1. Información del Donante / Establecimiento
                 </h2>
 
+                <!-- Fila flexible responsiva (flex-wrap) para Nombre y Teléfono -->
                 <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+                    <!-- Caja de campo para Nombre o Razón Social -->
                     <label style="flex:1 1 220px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
+                        <!-- Etiqueta superior pequeña -->
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Nombre o Razón Social *</span>
+                        <!-- Input obligatorio que precarga {{ datos.nombre }} desde Python si el usuario ya tiene perfil -->
                         <input type="text" name="nombre_donante" value="{{ datos.nombre }}" required placeholder="Ej. Restaurante San Marcos" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                     </label>
 
+                    <!-- Caja de campo para Teléfono de Contacto -->
                     <label style="flex:1 1 220px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
+                        <!-- Etiqueta superior pequeña -->
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Teléfono de Contacto *</span>
+                        <!-- Input de tipo teléfono obligatorio que precarga {{ datos.telefono }} desde Python -->
                         <input type="tel" name="telefono" value="{{ datos.telefono }}" required placeholder="Ej. 55 1234 5678" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                     </label>
                 </div>
 
+                <!-- Caja de ancho completo para la Dirección con ícono de ubicación -->
                 <label style="display:flex; align-items:center; gap:12px; background:#f8f9fe; border-radius:14px; padding:12px 18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
+                    <!-- Ícono vectorial de pin de mapa -->
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="#8a93c9" aria-hidden="true" style="flex-shrink:0;">
                         <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
                     </svg>
+                    <!-- Contenedor interno del texto y el input de dirección -->
                     <div style="flex:1; min-width:0;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Dirección</span>
+                        <!-- Input obligatorio que precarga {{ datos.direccion }} desde Python -->
                         <input type="text" name="direccion" value="{{ datos.direccion }}" required placeholder="Ej. Av. Reforma 123, Col. Centro" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                     </div>
                 </label> 
             </div>
 
-            <!-- SECCIÓN 2 -->
+            <!-- SECCIÓN 2: DETALLES DE LOS ALIMENTOS -->
             <div style="margin-bottom:30px;">
+                <!-- Subtítulo con ícono de canasta de alimentos -->
                 <h2 style="display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:800; color:#2b3044; margin:0 0 16px;">
+                    <!-- Ícono vectorial de canasta -->
                     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex-shrink:0;">
                         <path d="M7 9l3-6M17 9l-3-6" stroke="#5563e8" stroke-width="2" stroke-linecap="round" fill="none"/>
                         <path d="M2 8h20v3H2z" fill="#5563e8"/>
@@ -82,11 +113,16 @@
                     2. Detalles de los Alimentos
                 </h2>
 
+                <!-- Fila flexible de tres columnas: Categoría, Cantidad y Unidad -->
                 <div style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px;">
+                    <!-- Columna 1: Lista desplegable de Categoría -->
                     <label style="flex:1.2 1 150px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Categoría *</span>
-                            <select name="tipo_de_categoria_comida" required style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
+                        <!-- Selector obligatorio que envía 'tipo_de_categoria_comida' al backend -->
+                        <select name="tipo_de_categoria_comida" required style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
+                            <!-- Opción inicial deshabilitada -->
                             <option value="" disabled selected>Selecciona</option>
+                            <!-- Opciones mapeadas a los valores exactos del modelo en Python -->
                             <option value="COMIDA_ENLATADA">No Perecederos (Enlatados, Arroz, Granos)</option>
                             <option value="COMIDA_PREPARADA">Comida Preparada / Platillos</option>
                             <option value="FRUTAS_VERDURAS">Frutas y Verduras Frescas</option>
@@ -97,38 +133,49 @@
                         </select>
                     </label>
 
+                    <!-- Columna 2: Campo numérico de Cantidad -->
                     <label style="flex:1 1 120px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Cantidad *</span>
+                        <!-- Input numérico (acepta decimales con step="any" y valores >= 0) -->
                         <input type="number" name="numero_cantidad" min="0" step="any" required placeholder="Ej. 10" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                     </label>
 
+                    <!-- Columna 3: Lista desplegable de Unidad de Medida -->
                     <label style="flex:1 1 120px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Unidad</span>
-                            <select name="tipo_de_unidad_medida" required style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
-                                <option value="" disabled selected>Selecciona</option>
-                                <option value="KILOGRAMO">Kilogramos (Kg)</option>
-                                <option value="PORCION">Porciones / Platillos</option>
-                                <option value="CAJA">Cajas / Bultos</option>
-                                <option value="LITRO">Litros (L)</option>
-                                <option value="UNIDAD">Unidades / Piezas</option>
-                                <option value="OTRO">Otro</option>
-                            </select>
+                        <!-- Selector obligatorio que envía 'tipo_de_unidad_medida' al backend -->
+                        <select name="tipo_de_unidad_medida" required style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
+                            <option value="" disabled selected>Selecciona</option>
+                            <option value="KILOGRAMO">Kilogramos (Kg)</option>
+                            <option value="PORCION">Porciones / Platillos</option>
+                            <option value="CAJA">Cajas / Bultos</option>
+                            <option value="LITRO">Litros (L)</option>
+                            <option value="UNIDAD">Unidades / Piezas</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
                     </label>
                 </div>
 
+                <!-- Campo de ancho completo para la Descripción del Contenido -->
                 <label style="display:block; background:#f8f9fe; border-radius:14px; padding:12px 18px; margin-bottom:16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                     <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Descripción del Contenido *</span>
+                    <!-- Input obligatorio que envía 'descripcion_contenido' -->
                     <input type="text" name="descripcion_contenido" required placeholder="Ej. Charolas de guisados frescos, pan dulce variado..." style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                 </label>
 
+                <!-- Fila flexible de dos columnas: Fecha de Caducidad y Requisito de Conservación -->
                 <div style="display:flex; flex-wrap:wrap; gap:16px;">
+                    <!-- Columna izquierda: Selector de Fecha de Caducidad -->
                     <label style="flex:1 1 220px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Fecha de Caducidad / Consumo *</span>
+                        <!-- Selector nativo de fecha obligatorio -->
                         <input type="date" name="fecha_caducidad" required style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
                     </label>
 
+                    <!-- Columna derecha: Lista desplegable de Conservación -->
                     <label style="flex:1 1 220px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Requisito de Conservación *</span>
+                        <!-- Selector obligatorio que envía 'tipo_de_conservacion' -->
                         <select name="tipo_de_conservacion" required style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
                             <option value="" disabled selected>Selecciona</option>
                             <option value="TEMPERATURA_AMBIENTE">Temperatura Ambiente</option>
@@ -141,9 +188,11 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN 3 -->
+            <!-- SECCIÓN 3: LOGÍSTICA DE ENTREGA -->
             <div style="margin-bottom:30px;">
+                <!-- Subtítulo con ícono de camión de reparto -->
                 <h2 style="display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:800; color:#2b3044; margin:0 0 16px;">
+                    <!-- Ícono vectorial de vehículo de transporte -->
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="#5563e8" aria-hidden="true" style="flex-shrink:0;">
                         <path d="M3 5h11v9H3z"/>
                         <path d="M14 8h4l3 3.5V14h-7z"/>
@@ -153,10 +202,12 @@
                     3. Información de la Entrega
                 </h2>
 
-                <!-- Opciones: quién entrega -->
+                <!-- Tarjetas de selección única (radio buttons) para el método de entrega -->
                 <div style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px;">
 
+                    <!-- Opción 1: El donante lleva el alimento -->
                     <label style="flex:1 1 190px; min-width:0; display:flex; align-items:flex-start; gap:12px; background:#f8f9fe; border:2px solid #e3e6fb; border-radius:14px; padding:14px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box; cursor:pointer;">
+                        <!-- Botón de radio obligatorio agrupado bajo 'metodo_entrega' -->
                         <input type="radio" name="metodo_entrega" value="DONANTE_ENTREGA" required style="flex-shrink:0; width:18px; height:18px; margin:2px 0 0; accent-color:#5563e8; cursor:pointer;">
                         <span>
                             <strong style="display:block; font-size:0.88rem; color:#2b3044; margin-bottom:2px;">Yo llevo la comida</strong>
@@ -164,6 +215,7 @@
                         </span>
                     </label>
 
+                    <!-- Opción 2: El receptor pasa a recoger -->
                     <label style="flex:1 1 190px; min-width:0; display:flex; align-items:flex-start; gap:12px; background:#f8f9fe; border:2px solid #e3e6fb; border-radius:14px; padding:14px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box; cursor:pointer;">
                         <input type="radio" name="metodo_entrega" value="RECEPTOR_RECOGE" style="flex-shrink:0; width:18px; height:18px; margin:2px 0 0; accent-color:#5563e8; cursor:pointer;">
                         <span>
@@ -172,6 +224,7 @@
                         </span>
                     </label>
 
+                    <!-- Opción 3: Acuerdo telefónico -->
                     <label style="flex:1 1 190px; min-width:0; display:flex; align-items:flex-start; gap:12px; background:#f8f9fe; border:2px solid #e3e6fb; border-radius:14px; padding:14px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box; cursor:pointer;">
                         <input type="radio" name="metodo_entrega" value="A_CONVENIR" style="flex-shrink:0; width:18px; height:18px; margin:2px 0 0; accent-color:#5563e8; cursor:pointer;">
                         <span>
@@ -181,34 +234,39 @@
                     </label>
                 </div>
 
-                <!-- Fecha y horario -->
+                <!-- Fila flexible de tres columnas: Fecha preferida, Hora desde y Hora hasta -->
                 <div style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px;">
+                    <!-- Fecha opcional de entrega -->
                     <label style="flex:1.4 1 170px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Fecha preferida</span>
                         <input type="date" name="fecha_entrega" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0; cursor:pointer;">
                     </label>
 
+                    <!-- Selector de hora inicial (type="time") -->
                     <label style="flex:1 1 110px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Desde</span>
                         <input type="time" name="hora_desde" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                     </label>
 
+                    <!-- Selector de hora límite (type="time") -->
                     <label style="flex:1 1 110px; min-width:0; display:block; background:#f8f9fe; border-radius:14px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                         <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Hasta</span>
                         <input type="time" name="hora_hasta" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                     </label>
                 </div>
 
-                <!-- Indicaciones -->
+                <!-- Campo opcional para notas adicionales de entrega (máximo 250 caracteres) -->
                 <label style="display:block; background:#f8f9fe; border-radius:14px; padding:12px 18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
                     <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px; font-weight:600;">Indicaciones para la entrega (Opcional)</span>
                     <input type="text" name="notas_entrega" maxlength="250" placeholder="Ej. Preguntar por Marta en la entrada trasera" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
                 </label>
             </div>
 
-            <!-- SECCIÓN 4 -->
+            <!-- SECCIÓN 4: EVIDENCIA FOTOGRÁFICA -->
             <div style="margin-bottom:28px;">
+                <!-- Subtítulo con ícono de cámara fotográfica -->
                 <h2 style="display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:800; color:#2b3044; margin:0 0 16px;">
+                    <!-- Ícono vectorial de cámara -->
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="#5563e8" aria-hidden="true" style="flex-shrink:0;">
                         <path fill-rule="evenodd" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/>
                         <circle cx="12" cy="13" r="2.4" fill="#5563e8"/>
@@ -216,14 +274,18 @@
                     4. Evidencia Fotográfica
                 </h2>
 
+                <!-- Recuadro con borde punteado (dashed) para subir la fotografía -->
                 <label style="display:block; background:#f8f9fe; border:2px dashed #c7cdfa; border-radius:14px; padding:18px 20px; box-sizing:border-box; cursor:pointer; text-align:center;">
                     <span style="display:block; font-size:0.78rem; color:#6b7084; font-weight:600; margin-bottom:6px;">Adjuntar foto del alimento (Opcional)</span>
+                    <!-- Selector de archivos restringido a imágenes y mapeado a 'imagen_evidencia_donacion' -->
                     <input type="file" name="imagen_evidencia_donacion" accept="image/*" style="font:600 0.82rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; max-width:100%;">
                 </label>
             </div>
 
-            <!-- DECLARACIÓN -->
+            <!-- DECLARACIÓN DE RESPONSABILIDAD -->
+            <!-- Caja de advertencia amarilla (#FFFBEB) con casilla de verificación obligatoria -->
             <label style="display:flex; align-items:flex-start; gap:12px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:14px; padding:16px 18px; margin-bottom:24px; cursor:pointer; font-size:0.78rem; line-height:1.55; color:#6b7084; font-weight:500; box-sizing:border-box;">
+                <!-- Checkbox obligatorio que envía declaracion="si" al marcarse -->
                 <input type="checkbox" name="declaracion" value="si" required style="flex-shrink:0; width:16px; height:16px; margin:3px 0 0;">
                 <span>
                     <strong style="color:#2b3044;">Declaración de Responsabilidad e Higiene:</strong>
@@ -231,6 +293,7 @@
                 </span>
             </label>
 
+            <!-- Botón principal de envío con forma de píldora y degradado azul/morado -->
             <button type="submit" style="width:100%; border:none; border-radius:999px; padding:18px; background:linear-gradient(135deg,#5563e8,#7b8aff); color:#fff; font:700 0.95rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 12px 28px rgba(85,99,232,0.35);">
                 Publicar Donación
             </button>
@@ -239,5 +302,5 @@
 
 </div>
 
-
+<!-- Cierra el bloque 'contenido' para finalizar la inyección en dashboard.html -->
 {% endblock %}
