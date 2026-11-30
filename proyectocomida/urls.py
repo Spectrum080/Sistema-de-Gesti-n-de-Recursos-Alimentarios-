@@ -27,5 +27,6 @@ urlpatterns = [
     path('', RedirectView.as_view(url='/users/login/')),
 ]
 
+# Sirve archivos subidos por usuarios (MEDIA) en modo desarrollo
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

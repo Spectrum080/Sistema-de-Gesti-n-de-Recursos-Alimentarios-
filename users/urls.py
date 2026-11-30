@@ -9,7 +9,7 @@ urlpatterns = [
     path('Sing_up/', views.Sing_up, name='Sing_up'),
     
     # Rutas de Dashboard y Roles
-    path('perfil/', views.perfil, name='perfil'),
+    path('mi-perfil/', views.perfil, name='perfil'),
     # Rutas de Dashboard según el rol activo (Donante o Receptor)
     path('dashboard/', views.dashboard, name='dashboard'),
     path('dashboardDonante/', views.dashboardDonante, name='dashboardDonante'),
@@ -25,10 +25,12 @@ urlpatterns = [
         name='reset_password'),
     path('reset_password/enviado/',
         auth_views.PasswordResetDoneView.as_view(template_name='users/reset_done.html'),
-        name='password_reset_done'),  
+        name='password_reset_done'),
+        
     path('reset/<uidb64>/<token>/', 
          auth_views.PasswordResetConfirmView.as_view(template_name='users/reset_confirm.html'), 
          name='password_reset_confirm'),
+
     path('reset/done/', 
          auth_views.PasswordResetCompleteView.as_view(template_name='users/reset_complete.html'), 
          name='password_reset_complete'),

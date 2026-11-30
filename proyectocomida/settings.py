@@ -66,6 +66,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'alertas.context_processors.notificaciones_globales',
             ],
         },
     },
@@ -121,6 +122,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Configuración de archivos multimedia (evidencia fotográfica de donaciones)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
