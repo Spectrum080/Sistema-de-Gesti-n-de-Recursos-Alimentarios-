@@ -1,7 +1,11 @@
 # Importa el módulo csv para la generación de reportes descargables
 import csv
-# Importa la función de agregación Sum para sumar el peso de las donaciones
-from django.db.models import Sum
+# Importa timedelta para filtrar donaciones por periodo (último día / última semana)
+from datetime import timedelta
+# Importa la función de agregación Sum y consultas Q
+from django.db.models import Sum, Q
+# Importa utilidades de zona horaria de Django
+from django.utils import timezone
 # Importa HttpResponse para devolver archivos PDF y CSV al navegador
 from django.http import HttpResponse
 # Importa funciones para renderizar plantillas y redirigir rutas
@@ -12,6 +16,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 # Importa los modelos de usuarios y roles
 from .models import Usuario, Donante, Receptor
+# Importa los generadores de PDF formales para Donante y Receptor
+from .pdf_utils import generar_pdf_donante, generar_pdf_receptor
+# Importa validadores estrictos y sanitización de entradas
+from .validators import (
+    limpiar_texto_seguro,
+    validar_correo_estricto,
+    validar_direccion,
+    validar_razon_social,
+    validar_telefono,
+)
 # Importa el modelo Notificacion para consultar alertas pendientes
 from alertas.models import Notificacion
 
@@ -97,30 +111,53 @@ def dashboardReceptor(request):
     return render(request, 'users/dashboardReceptor.html', context)
 
 
-# Gestiona el registro de nuevas cuentas de usuario como Donante o Receptor
+# Gestiona el registro de nuevas cuentas de usuario como Donante o Receptor con validación estricta
 def Sing_up(request):
     # Si se envió el formulario de registro por POST
     if request.method == 'POST':
-        # Captura los datos ingresados por el usuario
-        username = request.POST['username']
-        email = request.POST['email']
-        password = request.POST['password']
-        confirm = request.POST['confirm_password']
-        tipo = request.POST['UserTypes']
+        # Captura y limpia los datos ingresados por el usuario
+        username = limpiar_texto_seguro(request.POST.get('username', ''), max_len=150)
+        email_raw = request.POST.get('email', '')
+        password = request.POST.get('password', '')
+        confirm = request.POST.get('confirm_password', '')
+        tipo = request.POST.get('UserTypes', '').strip()
+        form_data = {'username': username, 'email': email_raw.strip(), 'UserTypes': tipo}
 
-        # Verifica que ambas contraseñas coincidan
+        # Valida nombre de usuario
+        if len(username) < 3:
+            messages.error(request, 'El nombre de usuario debe tener al menos 3 caracteres.')
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
+
+        # Valida formato sintáctico y dominio semántico del correo (bloquea typos como 'gmai.com')
+        email, err_email = validar_correo_estricto(email_raw)
+        if err_email:
+            messages.error(request, err_email)
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
+
+        # Verifica que ambas contraseñas coincidan y tengan longitud mínima
         if password != confirm:
-            messages.error(request, 'Las contraseñas no coinciden')
-            return render(request, 'users/Sing_up.html')
+            messages.error(request, 'Las contraseñas no coinciden.')
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
+        if len(password) < 6:
+            messages.error(request, 'La contraseña debe tener al menos 6 caracteres.')
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
 
-        # Verifica que el nombre de usuario no esté duplicado
-        if Usuario.objects.filter(username=username).exists():
-            messages.error(request, 'Ese usuario ya existe')
-            return render(request, 'users/Sing_up.html')
+        # Valida tipo de usuario permitido
+        if tipo not in ('Donante', 'Receptor'):
+            messages.error(request, 'Selecciona un tipo de usuario válido (Donante o Receptor).')
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
+
+        # Verifica que el nombre de usuario y correo no estén duplicados
+        if Usuario.objects.filter(username__iexact=username).exists():
+            messages.error(request, 'Ese nombre de usuario ya existe.')
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
+        if Usuario.objects.filter(email__iexact=email).exists():
+            messages.error(request, 'Ese correo electrónico ya está registrado.')
+            return render(request, 'users/Sing_up.html', {'form_data': form_data})
 
         # Selecciona la clase Donante o Receptor según el rol elegido
         Modelo = Donante if tipo == 'Donante' else Receptor
-        # Instancia el nuevo usuario con su nombre y correo
+        # Instancia el nuevo usuario con su nombre y correo normalizado
         user = Modelo(username=username, email=email)
         # Encripta la contraseña de forma segura
         user.set_password(password)
@@ -162,7 +199,7 @@ def configuracion(request):
     # Muestra la plantilla de configuración
     return render(request, 'users/configuracion.html')
 
-# Verifica que telefono, dirección y razon social del usuario esten completos
+# Verifica que telefono, dirección y razon social del usuario estén completos Y tengan formato válido
 def perfil_completo(user):
     # Por defecto evalua al usuario base, por ejemplo un Administrador
     usuario = user
@@ -177,68 +214,140 @@ def perfil_completo(user):
         usuario = user.receptor
         campo = 'nombre_org'
 
-    # Reúne los datos obligatorios para poder subir formularios
-    datos = [usuario.telefono, usuario.direccion]
-    # Si el rol tiene razón social, la incluye en la validación
+    # Valida formato real de teléfono y dirección (no permite datos corruptos o basura)
+    _, err_tel = validar_telefono(usuario.telefono)
+    _, err_dir = validar_direccion(usuario.direccion)
+    if err_tel or err_dir:
+        return False
+    # Si el rol tiene razón social/organización, también verifica que sea válida
     if campo:
-        datos.append(getattr(usuario, campo))
-    # Retorna True únicamente si ningún dato está vacío
-    return all(dato and dato.strip() for dato in datos)
+        _, err_razon = validar_razon_social(getattr(usuario, campo, ''))
+        if err_razon:
+            return False
+    return True
 
 
-# Permite visualizar y actualizar los datos del perfil del usuario autenticado
+# Permite visualizar y actualizar los datos del perfil del usuario autenticado con validación estricta
 @login_required
 def perfil(request):
-
     # Obtiene la instancia del usuario en sesión
     usuario = request.user
     # Variable para identificar el campo de razón social según el rol
     campo_razon = None
+    etiqueta_razon = 'Nombre / Razón Social'
     # Si es Donante, usa el campo nombre_local
     if hasattr(usuario, 'donante'):
         usuario = usuario.donante
         campo_razon = 'nombre_local'
+        etiqueta_razon = 'Nombre del Local / Razón Social'
     # Si es Receptor, usa el campo nombre_org
     elif hasattr(usuario, 'receptor'):
         usuario = usuario.receptor
         campo_razon = 'nombre_org'
+        etiqueta_razon = 'Nombre de la Organización'
 
-    # Si se enviaron cambios por POST, actualiza teléfono, dirección y razón social
+    # Si se enviaron cambios por POST, valida y sanitiza todos los campos antes de persistir
     if request.method == 'POST':
-        usuario.telefono = request.POST.get('telefono', '')
-        usuario.direccion = request.POST.get('direccion', '')
+        raw_tel = request.POST.get('telefono', '')
+        raw_dir = request.POST.get('direccion', '')
+        raw_razon = request.POST.get('razon_social', '')
+
+        errores = []
+        tel_limpio, err_tel = validar_telefono(raw_tel)
+        if err_tel:
+            errores.append(err_tel)
+
+        dir_limpia, err_dir = validar_direccion(raw_dir)
+        if err_dir:
+            errores.append(err_dir)
+
+        razon_limpia = ''
         if campo_razon:
-            setattr(usuario, campo_razon, request.POST.get('razon_social', ''))
+            razon_limpia, err_razon = validar_razon_social(raw_razon, etiqueta=etiqueta_razon)
+            if err_razon:
+                errores.append(err_razon)
+
+        # Si hay errores, NO guarda en base de datos y muestra cada error al usuario
+        if errores:
+            for err in errores:
+                messages.error(request, err)
+            return render(request, 'users/perfil.html', {
+                'razon_social': raw_razon.strip(),
+                'telefono_valor': raw_tel.strip(),
+                'direccion_valor': raw_dir.strip(),
+                'perfil_incompleto': not perfil_completo(request.user),
+            })
+
+        # Guarda únicamente datos validados y sanitizados
+        usuario.telefono = tel_limpio
+        usuario.direccion = dir_limpia
+        if campo_razon:
+            setattr(usuario, campo_razon, razon_limpia)
         usuario.save()
-        messages.success(request, 'Perfil actualizado')
+        messages.success(request, 'Perfil actualizado correctamente.')
         return redirect('perfil')
 
-    # Obtiene el valor actual de la razón social para mostrarlo en el formulario
+    # Obtiene el valor actual de los campos para mostrarlos en el formulario
     razon_social = getattr(usuario, campo_razon, '') if campo_razon else ''
-    # Renderiza la vista de perfil indicando si aún falta completar datos obligatorios
+    # Renderiza la vista de perfil indicando si aún falta completar datos obligatorios válidos
     return render(request, 'users/perfil.html', {
         'razon_social': razon_social,
+        'telefono_valor': usuario.telefono,
+        'direccion_valor': usuario.direccion,
         'perfil_incompleto': not perfil_completo(request.user),
     })
 
 
-# Exporta el informe de donaciones respetando el encapsulamiento del usuario en sesión
+# Exporta el informe de donaciones respetando el encapsulamiento y el periodo elegido (todas, semana, dia)
 @login_required
 def exportar_informe(request):
-    # Obtiene el formato deseado (csv o pdf)
-    formato = request.GET.get('formato', 'csv')
+    # Obtiene el formato deseado (pdf o csv) y el periodo seleccionado
+    formato = request.GET.get('formato', 'pdf')
+    periodo = request.GET.get('periodo', 'todas')
     # Determina si el usuario actual exporta como Receptor o como Donante respetando su rol real
     es_receptor = hasattr(request.user, 'receptor') or (
         not hasattr(request.user, 'donante') and request.session.get('rol_activo') == 'receptor'
     )
 
-    # Obtiene las donaciones correspondientes al rol encapsulado del usuario
+    # Obtiene las donaciones encapsuladas: para Receptor su historial de trabajo; para Donante sus entregas
     if es_receptor:
-        donaciones_qs = request.user.obtener_donaciones_para_receptor()
+        donaciones_qs = request.user.obtener_mi_historial_receptor()
     else:
         donaciones_qs = request.user.obtener_mis_donaciones()
 
-    # Prepara las filas del reporte
+    # Aplica el filtro de periodo (último 1 día o última semana)
+    ahora = timezone.now()
+    if periodo == 'dia':
+        limite = ahora - timedelta(days=1)
+    elif periodo == 'semana':
+        limite = ahora - timedelta(days=7)
+    else:
+        limite = None
+
+    if limite is not None:
+        if es_receptor:
+            # Para el receptor filtra por fecha en que gestionó la donación (o fecha de registro si falta)
+            donaciones_qs = donaciones_qs.filter(
+                Q(fecha_recepcion__gte=limite)
+                | Q(fecha_recepcion__isnull=True, fecha_registro__gte=limite)
+            )
+        else:
+            donaciones_qs = donaciones_qs.filter(fecha_registro__gte=limite)
+
+    # Si el formato elegido es PDF, genera la plantilla formal correspondiente a cada rol
+    if formato == 'pdf':
+        if es_receptor:
+            pdf_bytes = generar_pdf_receptor(request.user, donaciones_qs, periodo=periodo)
+            nombre_archivo = f"informe_gestion_receptor_{periodo}.pdf"
+        else:
+            pdf_bytes = generar_pdf_donante(request.user, donaciones_qs, periodo=periodo)
+            nombre_archivo = f"recibo_donacion_hambre_cero_{periodo}.pdf"
+
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}"'
+        return response
+
+    # Prepara las filas del reporte CSV
     registros = []
     for d in donaciones_qs:
         caducidad_str = (
@@ -258,57 +367,9 @@ def exportar_informe(request):
             d.estado,
         ])
 
-    # Si el formato elegido es PDF, construye el documento PDF en binario
-    if formato == 'pdf':
-        lineas = [
-            "REPORTE DE INVENTARIO - HAMBRE CERO",
-            "----------------------------------------------------------------",
-            "ALIMENTO           CANTIDAD     TIPO            CADUCIDAD     ESTADO",
-            "------------------------------------------------------------------",
-        ]
-        for r in registros:
-            nombre_corto = (r[0][:16] + '..') if len(r[0]) > 18 else r[0]
-            cant_corta = (r[1][:10] + '..') if len(r[1]) > 12 else r[1]
-            lineas.append(f"{nombre_corto:<18} {cant_corta:<12} {r[2]:<15} {r[3]:<13} {r[4]}")
-
-        contenido_stream = "BT /F1 10 Tf 40 750 Td 16 TL "
-        for linea in lineas:
-            texto_limpio = (
-                linea.encode('latin-1', errors='replace').decode('latin-1')
-                .replace("(", "\\(")
-                .replace(")", "\\)")
-            )
-            contenido_stream += f"({texto_limpio}) Tj T* "
-        contenido_stream += "ET"
-        stream_bytes = contenido_stream.encode('latin-1', errors='replace')
-
-        objetos = [
-            b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-            b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-            b"3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 612 792] /Contents 5 0 R >>\nendobj\n",
-            b"4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
-            f"5 0 obj\n<< /Length {len(stream_bytes)} >>\nstream\n".encode('latin-1') + stream_bytes + b"\nendstream\nendobj\n"
-        ]
-
-        pdf = b"%PDF-1.4\n"
-        offsets = []
-        for obj in objetos:
-            offsets.append(len(pdf))
-            pdf += obj
-
-        xref_offset = len(pdf)
-        pdf += f"xref\n0 {len(objetos) + 1}\n0000000000 65535 f \n".encode('latin-1')
-        for off in offsets:
-            pdf += f"{off:010d} 00000 n \n".encode('latin-1')
-        pdf += f"trailer\n<< /Size {len(objetos) + 1} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF".encode('latin-1')
-
-        response = HttpResponse(pdf, content_type='application/pdf')
-        response['Content-Disposition'] = 'attachment; filename="informe_donaciones.pdf"'
-        return response
-
     # Genera la respuesta en formato CSV compatible con Excel
     response = HttpResponse(content_type='text/csv; charset=utf-8')
-    response['Content-Disposition'] = 'attachment; filename="informe_donaciones.csv"'
+    response['Content-Disposition'] = f'attachment; filename="informe_donaciones_{periodo}.csv"'
     response.write('\ufeff')
 
     writer = csv.writer(response)
