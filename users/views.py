@@ -1,24 +1,23 @@
-# Importa el módulo csv para la generación de reportes descargables
+# Librerías de Python
 import csv
-# Importa timedelta para filtrar donaciones por periodo (último día / última semana)
+from collections import Counter, defaultdict
 from datetime import timedelta
-# Importa la función de agregación Sum y consultas Q
-from django.db.models import Sum, Q
-# Importa utilidades de zona horaria de Django
-from django.utils import timezone
-# Importa HttpResponse para devolver archivos PDF y CSV al navegador
-from django.http import HttpResponse
-# Importa funciones para renderizar plantillas y redirigir rutas
-from django.shortcuts import render, redirect
-# Importa el sistema de mensajes de Django para notificaciones de usuario
+
+# Funciones y herramientas de Django
 from django.contrib import messages
-# Importa el decorador que protege vistas exclusivas para usuarios autenticados
 from django.contrib.auth.decorators import login_required
-# Importa los modelos de usuarios y roles
+from django.db.models import Sum, Q, Count
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import render, redirect
+from django.utils import timezone
+
+# Modelos de usuarios
 from .models import Usuario, Donante, Receptor
-# Importa los generadores de PDF formales para Donante y Receptor
+
+# Generadores de PDF
 from .pdf_utils import generar_pdf_donante, generar_pdf_receptor
-# Importa validadores estrictos y sanitización de entradas
+
+# Validadores
 from .validators import (
     limpiar_texto_seguro,
     validar_correo_estricto,
@@ -26,9 +25,9 @@ from .validators import (
     validar_razon_social,
     validar_telefono,
 )
-# Importa el modelo Notificacion para consultar alertas pendientes
-from alertas.models import Notificacion
 
+# Modelos de alertas y donaciones
+from alertas.models import Notificacion, Alimento, Donacion
 
 # Calcula las métricas del dashboard respetando el encapsulamiento del rol activo
 def _obtener_contexto_dashboard(request, es_receptor=False):
@@ -378,3 +377,396 @@ def exportar_informe(request):
         writer.writerow(r)
 
     return response
+
+def _a_float(valor):
+    try:
+        return float(valor or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _puede_ver_kpis_donante(user):
+    return (
+        hasattr(user, 'donante')
+        or hasattr(user, 'administrador')
+        or user.is_staff
+        or user.is_superuser
+    )
+
+
+@login_required
+def dashboard_kpis_donante(request):
+    if not _puede_ver_kpis_donante(request.user):
+        return redirect('perfil')
+
+    qs = request.user.obtener_mis_donaciones()
+    estados = (
+        qs.values_list('estado', flat=True)
+        .distinct()
+        .order_by('estado')
+    )
+
+    return render(request, 'users/dashboardKpisDonante.html', {
+        'estados_disponibles': [e for e in estados if e],
+    })
+
+
+@login_required
+def api_kpis_donante(request):
+    if not _puede_ver_kpis_donante(request.user):
+        return JsonResponse({'error': 'Acceso solo para donantes'}, status=403)
+
+    hoy = timezone.localdate()
+    periodo = request.GET.get('periodo', '30')
+    estado = request.GET.get('estado', 'ALL')
+    modo_urgencia = request.GET.get('urgencia', 'actual')  # 'actual' o 'registro'
+
+    qs = request.user.obtener_mis_donaciones().select_related('alimento')
+
+    # 1. Filtro por periodo usando fecha_registro
+    if periodo != 'ALL' and periodo.isdigit():
+        fecha_inicio = hoy - timedelta(days=int(periodo))
+        qs = qs.filter(fecha_registro__date__gte=fecha_inicio)
+
+    # 2. Filtro por estado
+    if estado != 'ALL':
+        qs = qs.filter(estado=estado)
+
+    # 3. Tarjetas resumen
+    total = qs.count()
+    estados_aprovechados = {'Aceptado', 'Reservado', 'Reservada', 'Entregada'}
+    aprovechadas = qs.filter(estado__in=estados_aprovechados).count()
+    tasa_aprovechamiento = round((aprovechadas / total) * 100, 1) if total else 0
+
+    mapa_clasificacion = dict(Alimento.CLASIFICACION_CHOICES)
+    mapa_estado = dict(Donacion.ESTADO_DONACION_CHOICES)
+    mapa_tipo = dict(Alimento.TIPO_CHOICES)
+
+    # 4. Gráfica: Categorías (alimento.clasificacion)
+    filas_cat = (
+        qs.values('alimento__clasificacion')
+        .annotate(total=Count('id'))
+        .order_by('-total')
+    )
+    categorias = {
+        'labels': [
+            mapa_clasificacion.get(f['alimento__clasificacion'], 'Otro')
+            for f in filas_cat
+        ],
+        'values': [f['total'] for f in filas_cat],
+    }
+
+    # 5. Gráfica: Modalidad de entrega (metodo_envio)
+    filas_log = (
+        qs.values('metodo_envio')
+        .annotate(total=Count('id'))
+        .order_by('-total')
+    )
+    logistica = {
+        'labels': [
+            (f['metodo_envio'] or '').strip() or 'Sin especificar'
+            for f in filas_log
+        ],
+        'values': [f['total'] for f in filas_log],
+    }
+
+    # 6. Gráfica: Estados de la donación
+    filas_est = (
+        qs.values('estado')
+        .annotate(total=Count('id'))
+        .order_by('-total')
+    )
+    estados_chart = {
+        'labels': [
+            mapa_estado.get(f['estado'], f['estado'] or 'Sin estado')
+            for f in filas_est
+        ],
+        'values': [f['total'] for f in filas_est],
+    }
+
+    # 7. Recorrido único: peso (kg), raciones/personas, conservación y urgencia
+    peso_total_kg = 0.0
+    urgentes_count = 0
+    raciones_ayudadas = 0.0
+    raciones_potenciales = 0.0
+    conteo_conservacion = Counter()
+    buckets_urgencia = {
+        'Caducados': 0,
+        'Urgente (0-1 días)': 0,
+        'Próximos (2-3 días)': 0,
+        'Moderado (4-7 días)': 0,
+        'Con margen (8+ días)': 0,
+        'Sin fecha': 0,
+    }
+
+    for d in qs:
+        peso_item = _a_float(d.peso_kg)
+        if peso_item == 0 and d.alimento_id:
+            peso_item = _a_float(d.alimento.peso_total_kg)
+        peso_total_kg += peso_item
+
+        if d.alimento_id:
+            personas_por_pieza = _a_float(getattr(d.alimento, 'personas_por_pieza', 0))
+            cantidad_alimento = _a_float(getattr(d.alimento, 'cantidad', 0))
+            raciones_item = personas_por_pieza * cantidad_alimento
+            raciones_potenciales += raciones_item
+            if d.estado in estados_aprovechados:
+                raciones_ayudadas += raciones_item
+
+        cons = (d.tipo_conservacion or '').strip()
+        if not cons:
+            if d.requiere_refrigeracion or (d.alimento_id and d.alimento.requiere_refrigeracion):
+                cons = 'Refrigerado'
+            else:
+                cons = mapa_tipo.get(d.tipo, 'No Perecedero')
+        conteo_conservacion[cons] += 1
+
+        fecha_cad = d.fecha_caducidad or (d.alimento.fecha_caducidad if d.alimento_id else None)
+        if not fecha_cad:
+            buckets_urgencia['Sin fecha'] += 1
+            continue
+
+        ref = timezone.localtime(d.fecha_registro).date() if modo_urgencia == 'registro' else hoy
+        dias = (fecha_cad - ref).days
+
+        if dias < 0:
+            buckets_urgencia['Caducados'] += 1
+        elif dias <= 1:
+            buckets_urgencia['Urgente (0-1 días)'] += 1
+            urgentes_count += 1
+        elif dias <= 3:
+            buckets_urgencia['Próximos (2-3 días)'] += 1
+        elif dias <= 7:
+            buckets_urgencia['Moderado (4-7 días)'] += 1
+        else:
+            buckets_urgencia['Con margen (8+ días)'] += 1
+
+    conservacion_ordenada = conteo_conservacion.most_common()
+
+    return JsonResponse({
+        'resumen': {
+            'total': total,
+            'volumen': round(peso_total_kg, 2),
+            'urgentes': urgentes_count,
+            'tasa_aprovechamiento': tasa_aprovechamiento,
+            'raciones_ayudadas': int(round(raciones_ayudadas)),
+            'raciones_potenciales': int(round(raciones_potenciales)),
+        },
+        'categorias': categorias,
+        'logistica': logistica,
+        'conservacion': {
+            'labels': [k for k, _ in conservacion_ordenada],
+            'values': [v for _, v in conservacion_ordenada],
+        },
+        'estados': estados_chart,
+        'urgencia': {
+            'labels': list(buckets_urgencia.keys()),
+            'values': list(buckets_urgencia.values()),
+        },
+    })
+
+ETIQUETAS_ENTREGA = {
+    'DONANTE_ENTREGA': 'El donante la lleva',
+    'RECEPTOR_RECOGE': 'Yo la recojo',
+    'A_CONVENIR': 'Lo acordamos',
+}
+
+ETIQUETAS_CONSERVACION = {
+    'TEMPERATURA_AMBIENTE': 'Temperatura Ambiente',
+    'REFRIGERADO': 'Refrigerado (0°C a 4°C)',
+    'CONGELADO': 'Congelado (-18°C)',
+    'CONSUMO_INMEDIATO': 'Consumo Inmediato / Caliente',
+    'CONSERVACION_ESPECIAL': 'Conservación Especial',
+}
+
+
+def _puede_ver_kpis_receptor(user):
+    if not user.is_authenticated:
+        return False
+    if hasattr(user, 'receptor') or user.groups.filter(name__iexact='receptor').exists():
+        return True
+    if getattr(user, 'rol', '').lower() == 'receptor' or user.is_superuser:
+        return True
+    # Respaldo si el usuario ya tiene historial o donaciones asignadas como receptor
+    return user.obtener_mi_historial_receptor().exists() or user.obtener_donaciones_para_receptor().exists()
+
+
+@login_required
+def dashboard_kpis_receptor(request):
+    if not _puede_ver_kpis_receptor(request.user):
+        return render(request, 'users/dashboardKpisReceptor.html', {
+            'estados_disponibles': [],
+            'sin_permiso': True,
+        })
+
+    estados_hist = list(
+        request.user.obtener_mi_historial_receptor()
+        .values_list('estado', flat=True)
+        .distinct()
+    )
+    estados_disp = list(
+        request.user.obtener_donaciones_para_receptor()
+        .values_list('estado', flat=True)
+        .distinct()
+    )
+    estados = [e for e in dict.fromkeys(estados_hist + estados_disp) if e]
+
+    return render(request, 'users/dashboardKpisReceptor.html', {
+        'estados_disponibles': estados,
+        'sin_permiso': False,
+    })
+
+
+@login_required
+def api_kpis_receptor(request):
+    if not _puede_ver_kpis_receptor(request.user):
+        return JsonResponse({'error': 'Acceso solo para receptores'}, status=403)
+
+    hoy = timezone.localdate()
+    periodo = request.GET.get('periodo', '30')
+    estado = request.GET.get('estado', 'ALL')
+    unidad = request.GET.get('unidad', 'ALL')
+    modo_urgencia = request.GET.get('urgencia', 'registro')
+
+    # Base: historial aceptado/gestionado por este receptor
+    qs_aceptadas = request.user.obtener_mi_historial_receptor()
+    qs_disponibles = request.user.obtener_donaciones_para_receptor()
+
+    if estado in ('Pendiente', 'Recibido', 'Activa'):
+        qs = qs_disponibles.filter(estado=estado)
+    elif estado != 'ALL':
+        qs = qs_aceptadas.filter(estado=estado)
+    else:
+        qs = qs_aceptadas
+
+    if periodo != 'ALL' and periodo.isdigit():
+        fecha_inicio = hoy - timedelta(days=int(periodo))
+        qs = qs.filter(fecha_registro__date__gte=fecha_inicio)
+
+    if unidad != 'ALL':
+        qs = qs.filter(
+            Q(alimento__unidad_medida=unidad) | Q(cantidad__icontains=unidad)
+        )
+
+    mapa_clasificacion = dict(Alimento.CLASIFICACION_CHOICES)
+    estados_aceptados_ok = {'Aceptado', 'Reservado', 'Reservada', 'Entregada'}
+
+    total = 0
+    aceptadas_count = 0
+    volumen_total = 0.0
+    frio_count = 0
+    raciones_atendidas = 0.0
+    raciones_potenciales = 0.0
+    caducados_count = 0
+
+    cat_conteo = Counter()
+    cat_volumen = defaultdict(float)
+    entrega_conteo = Counter()
+    conservacion_conteo = Counter()
+    urgencia_buckets = [0, 0, 0, 0]  # [0-1d, 2-3d, 4-7d, +7d]
+
+    for d in qs:
+        total += 1
+        if d.estado in estados_aceptados_ok:
+            aceptadas_count += 1
+
+        clave_cat = d.alimento.clasificacion if d.alimento_id else 'OTRO'
+        nombre_cat = mapa_clasificacion.get(clave_cat, 'Otro')
+        cat_conteo[nombre_cat] += 1
+
+        peso_item = _a_float(d.peso_kg)
+        if peso_item == 0 and d.alimento_id:
+            peso_item = _a_float(d.alimento.cantidad)
+        volumen_total += peso_item
+        cat_volumen[nombre_cat] += peso_item
+
+        if d.alimento_id:
+            personas = _a_float(getattr(d.alimento, 'personas_por_pieza', 0))
+            cant = _a_float(getattr(d.alimento, 'cantidad', 0))
+            raciones_item = personas * cant
+            raciones_potenciales += raciones_item
+            if d.estado in estados_aceptados_ok:
+                raciones_atendidas += raciones_item
+
+        clave_ent = (d.metodo_envio or 'A_CONVENIR').strip()
+        entrega_conteo[ETIQUETAS_ENTREGA.get(clave_ent, clave_ent or 'Lo acordamos')] += 1
+
+        clave_cons = (d.tipo_conservacion or '').strip()
+        requiere_frio = bool(
+            d.requiere_refrigeracion
+            or clave_cons in ('REFRIGERADO', 'CONGELADO')
+            or (d.alimento_id and d.alimento.requiere_refrigeracion)
+        )
+        if requiere_frio:
+            frio_count += 1
+
+        etiqueta_cons = (
+            ETIQUETAS_CONSERVACION.get(clave_cons, clave_cons)
+            if clave_cons
+            else ('Refrigerado (0°C a 4°C)' if requiere_frio else 'Temperatura Ambiente')
+        )
+        conservacion_conteo[etiqueta_cons] += 1
+
+        fecha_cad = d.fecha_caducidad or (d.alimento.fecha_caducidad if d.alimento_id else None)
+        if fecha_cad:
+            ref = timezone.localtime(d.fecha_registro).date() if modo_urgencia == 'registro' else hoy
+            dias = (fecha_cad - ref).days
+            if dias < 0:
+                caducados_count += 1
+            elif dias <= 1:
+                urgencia_buckets[0] += 1
+            elif dias <= 3:
+                urgencia_buckets[1] += 1
+            elif dias <= 7:
+                urgencia_buckets[2] += 1
+            else:
+                urgencia_buckets[3] += 1
+
+    cat_dona_ord = cat_conteo.most_common()
+    cat_vol_ord = sorted(cat_volumen.items(), key=lambda x: x[1], reverse=True)
+    entrega_ord = entrega_conteo.most_common()
+    cons_ord = conservacion_conteo.most_common()
+
+    disponibles_ahora = qs_disponibles.count()
+    urgentes = urgencia_buckets[0]
+    urgentes_pct = round((urgentes / total) * 100, 1) if total else 0
+    frio_pct = round((frio_count / total) * 100, 1) if total else 0
+    tasa_efectiva = round((aceptadas_count / total) * 100, 1) if total else 0
+    promedio_lote = round(volumen_total / total, 1) if total else 0
+
+    return JsonResponse({
+        'resumen': {
+            'total': total,
+            'disponibles_ahora': disponibles_ahora,
+            'volumen': round(volumen_total, 2),
+            'promedio_lote': promedio_lote,
+            'tasa_aprovechamiento': tasa_efectiva,
+            'urgentes': urgentes,
+            'urgentes_pct': urgentes_pct,
+            'frio_pct': frio_pct,
+            'frio_count': frio_count,
+            'raciones_ayudadas': int(round(raciones_atendidas)),
+            'raciones_potenciales': int(round(raciones_potenciales)),
+            'caducados_count': caducados_count,
+        },
+        'categorias_dona': {
+            'labels': [k for k, _ in cat_dona_ord],
+            'values': [v for _, v in cat_dona_ord],
+        },
+        'categorias_volumen': {
+            'labels': [k for k, _ in cat_vol_ord],
+            'values': [round(v, 2) for _, v in cat_vol_ord],
+        },
+        'urgencia': {
+            'labels': ['Hoy / Mañana (0-1d)', '2 a 3 días', '4 a 7 días', 'Más de 1 semana'],
+            'values': urgencia_buckets,
+        },
+        'entrega': {
+            'labels': [k for k, _ in entrega_ord],
+            'values': [v for _, v in entrega_ord],
+        },
+        'conservacion': {
+            'labels': [k for k, _ in cons_ord],
+            'values': [v for _, v in cons_ord],
+        },
+    })

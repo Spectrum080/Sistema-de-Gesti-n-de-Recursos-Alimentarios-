@@ -1,0 +1,1063 @@
+{% extends "users/dashboard.html" %}
+
+{% block title %}Monitor de KPIs - Hambre Cero{% endblock %}
+
+{% block contenido %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+    .hc-wrap {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 12px 4px 36px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        color: #2b3044;
+        box-sizing: border-box;
+    }
+    .hc-wrap *, .hc-wrap *::before, .hc-wrap *::after {
+        box-sizing: border-box;
+    }
+
+    /* BANNER SUPERIOR (COMPACTO) */
+    .hc-banner {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        padding: 18px 24px;
+        margin-bottom: 16px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #3a46c4 0%, #5563e8 55%, #7b8aff 100%);
+        box-shadow: 0 10px 24px rgba(85, 99, 232, 0.25);
+    }
+    .hc-banner-svg {
+        pointer-events: none;
+        position: absolute;
+        right: -12px;
+        bottom: -14px;
+        width: 180px;
+        height: auto;
+        opacity: 0.16;
+    }
+    .hc-banner-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .hc-banner-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+    .hc-pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #6ee7b7;
+        display: inline-block;
+    }
+    .hc-banner h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 8px 0 4px;
+        color: #ffffff;
+    }
+    .hc-banner p {
+        margin: 0;
+        max-width: 580px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.92);
+    }
+    .hc-btn-nueva {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #3a46c4;
+        font-weight: 700;
+        font-size: 13.5px;
+        text-decoration: none;
+        box-shadow: 0 6px 16px rgba(20, 28, 90, 0.18);
+        transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .hc-btn-nueva:hover {
+        background: #f8f9fe;
+        transform: translateY(-1px);
+    }
+
+    /* TARJETA BLANCA BASE */
+    .hc-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 28px rgba(30, 40, 120, 0.08);
+    }
+
+    /* BARRA DE FILTROS */
+    .hc-filtros-bar {
+        padding: 16px 20px;
+        margin-bottom: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .hc-filtros-grid {
+        flex: 1 1 620px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .hc-field {
+        display: block;
+        background: #f8f9fe;
+        border: 1.5px solid #e3e6fb;
+        border-radius: 14px;
+        padding: 9px 14px;
+        box-shadow: 0 4px 14px rgba(60, 70, 120, 0.06);
+        transition: border-color 0.15s ease;
+    }
+    .hc-field:focus-within {
+        border-color: #5563e8;
+    }
+    .hc-field-label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b7084;
+        margin-bottom: 3px;
+    }
+    .hc-field select {
+        width: 100%;
+        border: 0;
+        outline: none;
+        background: transparent;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: #2b3044;
+        cursor: pointer;
+    }
+    .hc-filtros-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .hc-muestra {
+        text-align: right;
+    }
+    .hc-muestra small {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #6b7084;
+    }
+    .hc-muestra strong {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #5563e8;
+    }
+    .hc-btn-reset {
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: #f8f9fe;
+        border: 1.5px solid #e3e6fb;
+        color: #6b7084;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .hc-btn-reset:hover {
+        border-color: #5563e8;
+        color: #5563e8;
+    }
+
+    /* 5 TARJETAS KPI EN 1 SOLA FILA */
+    .hc-kpis-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .hc-kpi-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .hc-kpi-card.critica {
+        border-left: 4px solid #ef4444;
+    }
+    .hc-kpi-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .hc-kpi-label {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #6b7084;
+        line-height: 1.3;
+    }
+    .hc-kpi-label.rojo { color: #ef4444; }
+    .hc-kpi-val {
+        font-family: 'Outfit', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: #2b3044;
+        margin: 6px 0 0;
+        line-height: 1.1;
+    }
+    .hc-kpi-val.rojo { color: #ef4444; }
+    .hc-kpi-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .hc-icon-indigo { background: #eef0ff; color: #5563e8; }
+    .hc-icon-green  { background: #ecfdf5; color: #059669; }
+    .hc-icon-red    { background: #fef2f2; color: #ef4444; }
+    .hc-icon-sky    { background: #f0f9ff; color: #0284c7; }
+    .hc-icon-purple { background: #f5f3ff; color: #7c3aed; }
+
+    .hc-kpi-foot {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 11.5px;
+    }
+    .hc-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .hc-pill-green  { background: #ecfdf5; color: #047857; }
+    .hc-pill-red    { background: #fef2f2; color: #ef4444; }
+    .hc-pill-indigo { background: #f8f9fe; border: 1px solid #e3e6fb; color: #5563e8; }
+    .hc-pill-sky    { background: #f0f9ff; color: #0369a1; }
+    .hc-pill-purple { background: #f5f3ff; color: #6d28d9; }
+
+    /* GRID DE 5 GRÁFICAS (2 arriba, 1 ancha al centro, 2 abajo) */
+    .hc-charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+    .hc-chart-card {
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+    }
+    .hc-chart-card.full {
+        grid-column: 1 / -1;
+    }
+    .hc-chart-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+    }
+    .hc-chart-head h3 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: #2b3044;
+        margin: 0;
+    }
+    .hc-chart-head p {
+        margin: 3px 0 0;
+        font-size: 12px;
+        color: #6b7084;
+    }
+
+    /* SWITCH INTERNO DE URGENCIA */
+    .hc-toggle {
+        display: inline-flex;
+        padding: 4px;
+        background: #f8f9fe;
+        border: 1.5px solid #e3e6fb;
+        border-radius: 14px;
+        gap: 4px;
+    }
+    .hc-toggle-btn {
+        border: 0;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        background: transparent;
+        color: #6b7084;
+        transition: all 0.15s ease;
+    }
+    .hc-toggle-btn.active {
+        background: #5563e8;
+        color: #ffffff;
+        box-shadow: 0 3px 8px rgba(85, 99, 232, 0.25);
+    }
+
+    /* 4 MINI-TARJETAS SEMAFORIZADAS */
+    .hc-urg-pills {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+    .hc-urg-pill {
+        border-radius: 14px;
+        padding: 9px 14px;
+    }
+    .hc-urg-pill span {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .hc-urg-pill strong {
+        font-family: 'Outfit', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: #2b3044;
+    }
+    .hc-urg-0 { background: rgba(254, 242, 242, 0.85); border: 1px solid #fecaca; }
+    .hc-urg-0 span { color: #ef4444; }
+    .hc-urg-1 { background: rgba(255, 251, 235, 0.85); border: 1px solid #fde68a; }
+    .hc-urg-1 span { color: #d97706; }
+    .hc-urg-2 { background: rgba(238, 240, 255, 0.85); border: 1px solid #e3e6fb; }
+    .hc-urg-2 span { color: #5563e8; }
+    .hc-urg-3 { background: rgba(236, 253, 245, 0.85); border: 1px solid #a7f3d0; }
+    .hc-urg-3 span { color: #059669; }
+
+    /* CONTENEDORES DE CANVAS (COMPACTOS) */
+    .hc-canvas-box {
+        position: relative;
+        height: 250px;
+        width: 100%;
+    }
+    .hc-canvas-box.tall {
+        height: 200px;
+    }
+    .hc-vacio {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7084;
+    }
+    .hc-nota {
+        display: none;
+        margin-top: 12px;
+        font-size: 11.5px;
+        color: #6b7084;
+        background: #f8f9fe;
+        border: 1px solid #e3e6fb;
+        border-radius: 12px;
+        padding: 9px 14px;
+    }
+    .hc-error {
+        display: none;
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 14px;
+        padding: 13px 16px;
+        margin-bottom: 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 1100px) {
+        .hc-kpis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+        .hc-filtros-grid { grid-template-columns: 1fr; }
+        .hc-charts-grid { grid-template-columns: 1fr; }
+        .hc-urg-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+        .hc-kpis-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="hc-wrap">
+
+    <!-- ================= BANNER SUPERIOR ================= -->
+    <section class="hc-banner">
+        <svg viewBox="0 0 180 140" aria-hidden="true" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" class="hc-banner-svg">
+            <rect x="20" y="76" width="22" height="50" rx="6" stroke-width="5"/>
+            <rect x="58" y="48" width="22" height="78" rx="6" stroke-width="5"/>
+            <rect x="96" y="62" width="22" height="64" rx="6" stroke-width="5"/>
+            <rect x="134" y="24" width="22" height="102" rx="6" stroke-width="5"/>
+            <path d="M26 56 L68 28 L106 42 L145 12" stroke-width="5"/>
+            <circle cx="145" cy="12" r="5" fill="#ffffff"/>
+        </svg>
+
+        <div class="hc-banner-inner">
+            <div>
+                <span class="hc-banner-pill">
+                    <span class="hc-pulse-dot"></span>
+                    Panel de Analítica • Donante
+                </span>
+                <h1>Monitor de KPIs y Rescate de Alimentos</h1>
+                <p>
+                    Visualiza tu impacto contra el desperdicio, prioriza lotes próximos a vencer y monitorea la logística de entrega y cadena de frío en tiempo real.
+                </p>
+            </div>
+
+            <a href="{% url 'cargarDonaciones' %}?rol=donante" class="hc-btn-nueva">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Nueva Donación
+            </a>
+        </div>
+    </section>
+
+    <div id="hcError" class="hc-error"></div>
+
+    <!-- ================= BARRA DE FILTROS ================= -->
+    <section class="caja-blanca hc-card hc-filtros-bar">
+        <div class="hc-filtros-grid">
+            <label class="elem-gris hc-field">
+                <span class="txt-secundario hc-field-label">Periodo de Análisis</span>
+                <select id="filtroPeriodo" class="txt-principal">
+                    <option value="7">Últimos 7 días</option>
+                    <option value="30" selected>Últimos 30 días</option>
+                    <option value="90">Último trimestre (90 días)</option>
+                    <option value="ALL">Todo el historial</option>
+                </select>
+            </label>
+
+            <label class="elem-gris hc-field">
+                <span class="txt-secundario hc-field-label">Estado de Donaciones</span>
+                <select id="filtroEstado" class="txt-principal">
+                    <option value="ALL" selected>Todas las donaciones</option>
+                    {% for est in estados_disponibles %}
+                        <option value="{{ est }}">{{ est }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="elem-gris hc-field">
+                <span class="txt-secundario hc-field-label">Unidad para Volumen</span>
+                <select id="filtroUnidad" class="txt-principal">
+                    <option value="ALL" selected>Todas las unidades</option>
+                    <option value="KILOGRAMO">Kilogramos (Kg)</option>
+                    <option value="PORCION">Porciones / Platillos</option>
+                    <option value="CAJA">Cajas / Bultos</option>
+                    <option value="LITRO">Litros (L)</option>
+                    <option value="UNIDAD">Unidades / Piezas</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="hc-filtros-meta">
+            <div class="hc-muestra">
+                <small class="txt-secundario">Muestra activa</small>
+                <strong id="badgeMuestra">0 registros</strong>
+            </div>
+            <button id="btnResetFiltros" type="button" class="elem-gris hc-btn-reset">
+                Reiniciar
+            </button>
+        </div>
+    </section>
+
+    <!-- ================= 5 TARJETAS KPI SUPERIORES ================= -->
+    <section class="hc-kpis-grid">
+        <!-- KPI 1 -->
+        <article class="caja-blanca hc-card hc-kpi-card">
+            <div class="hc-kpi-top">
+                <div>
+                    <p class="txt-secundario hc-kpi-label">Total de Donaciones</p>
+                    <h2 id="kpiTotal" class="txt-principal hc-kpi-val">0</h2>
+                </div>
+                <div class="hc-kpi-icon hc-icon-indigo">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                        <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="hc-kpi-foot">
+                <span id="kpiTasaBadge" class="hc-pill hc-pill-green">0% aprovechado</span>
+                <span class="txt-secundario">tasa de éxito</span>
+            </div>
+        </article>
+
+        <!-- KPI 2 -->
+        <article class="caja-blanca hc-card hc-kpi-card">
+            <div class="hc-kpi-top">
+                <div>
+                    <p class="txt-secundario hc-kpi-label">Volumen Rescatado</p>
+                    <h2 id="kpiVolumen" class="txt-principal hc-kpi-val">0</h2>
+                </div>
+                <div class="hc-kpi-icon hc-icon-green">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18M5 12h14"/>
+                        <circle cx="12" cy="12" r="9"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="hc-kpi-foot">
+                <span id="kpiPromedio" class="txt-secundario">Prom. 0 por lote</span>
+                <span id="kpiUnidadPill" class="hc-pill hc-pill-indigo">Total</span>
+            </div>
+        </article>
+
+        <!-- KPI 3 -->
+        <article class="caja-blanca hc-card hc-kpi-card critica">
+            <div class="hc-kpi-top">
+                <div>
+                    <p class="hc-kpi-label rojo">Urgencia Crítica (≤ 1 día)</p>
+                    <h2 id="kpiUrgentes" class="hc-kpi-val rojo">0</h2>
+                </div>
+                <div class="hc-kpi-icon hc-icon-red">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="hc-kpi-foot">
+                <span class="hc-pill hc-pill-red">Acción inmediata</span>
+                <span id="kpiUrgentesPct" class="txt-secundario">0% del periodo</span>
+            </div>
+        </article>
+
+        <!-- KPI 4 -->
+        <article class="caja-blanca hc-card hc-kpi-card">
+            <div class="hc-kpi-top">
+                <div>
+                    <p class="txt-secundario hc-kpi-label">Cadena de Frío</p>
+                    <h2 id="kpiFrio" class="txt-principal hc-kpi-val">0%</h2>
+                </div>
+                <div class="hc-kpi-icon hc-icon-sky">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="hc-kpi-foot">
+                <span class="txt-secundario">Refrig. + Congelado</span>
+                <strong id="kpiFrioCount" style="color:#0369a1;">0 aportes</strong>
+            </div>
+        </article>
+
+        <!-- KPI 5 -->
+        <article class="caja-blanca hc-card hc-kpi-card">
+            <div class="hc-kpi-top">
+                <div>
+                    <p class="txt-secundario hc-kpi-label">Personas Ayudadas</p>
+                    <h2 id="kpiRaciones" class="txt-principal hc-kpi-val">0</h2>
+                </div>
+                <div class="hc-kpi-icon hc-icon-purple">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="hc-kpi-foot">
+                <span id="kpiRacionesPot" class="txt-secundario">de 0 estimadas</span>
+                <span class="hc-pill hc-pill-purple">Raciones</span>
+            </div>
+        </article>
+    </section>
+
+    <!-- ================= LAS 5 GRÁFICAS PRINCIPALES ================= -->
+    <main class="hc-charts-grid">
+
+        <!-- 1. DONA: DISTRIBUCIÓN POR CATEGORÍA -->
+        <section class="caja-blanca hc-card hc-chart-card">
+            <div class="hc-chart-head">
+                <div>
+                    <h3 class="txt-principal">Distribución por Categoría</h3>
+                    <p class="txt-secundario">Porcentaje del total de donaciones según tipo de alimento</p>
+                </div>
+                <span class="hc-pill hc-pill-indigo">% Aportes</span>
+            </div>
+            <div class="hc-canvas-box">
+                <canvas id="chartCategorias"></canvas>
+                <div id="vacioCategorias" class="hc-vacio">Sin donaciones para los filtros seleccionados</div>
+            </div>
+        </section>
+
+        <!-- 2. BARRAS HORIZONTALES: VOLUMEN POR CATEGORÍA -->
+        <section class="caja-blanca hc-card hc-chart-card">
+            <div class="hc-chart-head">
+                <div>
+                    <h3 class="txt-principal">Volumen Recolectado por Categoría</h3>
+                    <p id="subVolumen" class="txt-secundario">Suma total recolectada, ordenada de mayor a menor</p>
+                </div>
+                <span id="badgeUnidadVol" class="hc-pill hc-pill-green">Todas las unidades</span>
+            </div>
+            <div class="hc-canvas-box">
+                <canvas id="chartVolumen"></canvas>
+                <div id="vacioVolumen" class="hc-vacio">Sin datos de volumen para estos filtros</div>
+            </div>
+        </section>
+
+        <!-- 3. BARRAS VERTICALES (ANCHO COMPLETO): DÍAS HASTA EL VENCIMIENTO -->
+        <section class="caja-blanca hc-card hc-chart-card full">
+            <div class="hc-chart-head">
+                <div>
+                    <h3 class="txt-principal">Días hasta el Vencimiento (Urgencia de Distribución)</h3>
+                    <p id="subUrgencia" class="txt-secundario">Calculado entre la fecha de registro y la Fecha de Caducidad / Consumo</p>
+                </div>
+
+                <div class="elem-gris hc-toggle">
+                    <button type="button" id="btnModoRegistro" class="hc-toggle-btn active">
+                        Al registrar (Caducidad - Registro)
+                    </button>
+                    <button type="button" id="btnModoHoy" class="hc-toggle-btn">
+                        Tiempo real (Caducidad - Hoy)
+                    </button>
+                </div>
+            </div>
+
+            <div class="hc-urg-pills">
+                <div class="hc-urg-pill hc-urg-0">
+                    <span>Hoy / Mañana (0-1d)</span>
+                    <strong id="urgPill0">0</strong>
+                </div>
+                <div class="hc-urg-pill hc-urg-1">
+                    <span>2 a 3 días</span>
+                    <strong id="urgPill1">0</strong>
+                </div>
+                <div class="hc-urg-pill hc-urg-2">
+                    <span>4 a 7 días</span>
+                    <strong id="urgPill2">0</strong>
+                </div>
+                <div class="hc-urg-pill hc-urg-3">
+                    <span>Más de 1 semana</span>
+                    <strong id="urgPill3">0</strong>
+                </div>
+            </div>
+
+            <div class="hc-canvas-box tall">
+                <canvas id="chartUrgencia"></canvas>
+                <div id="vacioUrgencia" class="hc-vacio">Sin fechas de caducidad registradas en esta muestra</div>
+            </div>
+            <p id="notaTiempoReal" class="hc-nota"></p>
+        </section>
+
+        <!-- 4. DONA: MODALIDAD DE ENTREGA -->
+        <section class="caja-blanca hc-card hc-chart-card">
+            <div class="hc-chart-head">
+                <div>
+                    <h3 class="txt-principal">Modalidad de Entrega</h3>
+                    <p class="txt-secundario">Proporción logística entre las 3 opciones del formulario</p>
+                </div>
+                <span class="hc-pill hc-pill-indigo">Logística</span>
+            </div>
+            <div class="hc-canvas-box">
+                <canvas id="chartEntrega"></canvas>
+                <div id="vacioEntrega" class="hc-vacio">Sin datos de logística para estos filtros</div>
+            </div>
+        </section>
+
+        <!-- 5. DONA: REQUISITOS DE CONSERVACIÓN -->
+        <section class="caja-blanca hc-card hc-chart-card">
+            <div class="hc-chart-head">
+                <div>
+                    <h3 class="txt-principal">Requisitos de Conservación</h3>
+                    <p class="txt-secundario">Manejo térmico y almacenamiento requerido por lote</p>
+                </div>
+                <span class="hc-pill hc-pill-sky">Inocuidad</span>
+            </div>
+            <div class="hc-canvas-box">
+                <canvas id="chartConservacion"></canvas>
+                <div id="vacioConservacion" class="hc-vacio">Sin datos de conservación para estos filtros</div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+(() => {
+    const errorBox = document.getElementById('hcError');
+    function mostrarError(msg) {
+        if (!errorBox) return;
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+    }
+
+    try {
+        const API_URL = "{% url 'api_kpis_donante' %}";
+        const PALETA = ['#5563e8', '#10b981', '#f59e0b', '#06b6d4', '#8b5cf6', '#ec4899', '#ef4444', '#64748b'];
+        const COLORES_URGENCIA = ['#ef4444', '#f59e0b', '#5563e8', '#10b981'];
+        const NOMBRES_UNIDAD = {
+            ALL: { corto: 'Unid.', largo: 'Todas las unidades' },
+            KILOGRAMO: { corto: 'Kg', largo: 'Kilogramos (Kg)' },
+            PORCION: { corto: 'Porc.', largo: 'Porciones / Platillos' },
+            CAJA: { corto: 'Cajas', largo: 'Cajas / Bultos' },
+            LITRO: { corto: 'L', largo: 'Litros (L)' },
+            UNIDAD: { corto: 'Pzas', largo: 'Unidades / Piezas' },
+        };
+
+        let modoUrgencia = 'registro';
+        const charts = {};
+
+        function setText(id, texto) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = texto;
+        }
+
+        function tooltipPorcentaje(ctx) {
+            const total = ctx.dataset.data.reduce((a, b) => a + Number(b || 0), 0) || 1;
+            const pct = ((Number(ctx.parsed) / total) * 100).toFixed(1);
+            return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+        }
+
+        function renderChart(canvasId, vacioId, config, values) {
+            const canvas = document.getElementById(canvasId);
+            const vacio = document.getElementById(vacioId);
+            if (!canvas || !vacio) return;
+
+            const suma = (values || []).reduce((a, b) => a + Number(b || 0), 0);
+
+            if (charts[canvasId]) {
+                charts[canvasId].destroy();
+                charts[canvasId] = null;
+            }
+
+            if (!values || !values.length || suma === 0) {
+                canvas.style.display = 'none';
+                vacio.style.display = 'flex';
+                return;
+            }
+
+            if (typeof Chart === 'undefined') {
+                mostrarError('No se cargó Chart.js (revisa tu conexión o bloqueador de scripts).');
+                return;
+            }
+
+            canvas.style.display = 'block';
+            vacio.style.display = 'none';
+            charts[canvasId] = new Chart(canvas, config);
+        }
+
+        async function cargarKpis() {
+            if (errorBox) errorBox.style.display = 'none';
+
+            const unidadVal = document.getElementById('filtroUnidad')?.value || 'ALL';
+            const metaUnidad = NOMBRES_UNIDAD[unidadVal] || NOMBRES_UNIDAD.ALL;
+
+            const params = new URLSearchParams({
+                periodo: document.getElementById('filtroPeriodo')?.value || '30',
+                estado: document.getElementById('filtroEstado')?.value || 'ALL',
+                unidad: unidadVal,
+                urgencia: modoUrgencia,
+            });
+
+            try {
+                const resp = await fetch(`${API_URL}?${params.toString()}`, {
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' },
+                });
+
+                const contentType = resp.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error(`La API respondió con status ${resp.status} pero no devolvió JSON (revisa la URL ${API_URL} o tu sesión).`);
+                }
+
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || `Error HTTP ${resp.status} al consultar KPIs.`);
+
+                const r = data.resumen || {};
+
+                setText('badgeMuestra', `${r.total ?? 0} ${r.total === 1 ? 'registro' : 'registros'}`);
+                setText('kpiUnidadPill', metaUnidad.corto);
+                setText('badgeUnidadVol', metaUnidad.largo);
+
+                setText('kpiTotal', (r.total ?? 0).toLocaleString('es-MX'));
+                setText('kpiTasaBadge', `${r.tasa_aprovechamiento ?? 0}% aprovechado`);
+                setText('kpiVolumen', `${Number(r.volumen ?? 0).toLocaleString('es-MX')} ${unidadVal === 'ALL' ? '' : metaUnidad.corto}`.trim());
+                setText('kpiPromedio', `Prom. ${r.promedio_lote ?? 0} por lote`);
+                setText('kpiUrgentes', (r.urgentes ?? 0).toLocaleString('es-MX'));
+                setText('kpiUrgentesPct', `${r.urgentes_pct ?? 0}% del periodo`);
+                setText('kpiFrio', `${r.frio_pct ?? 0}%`);
+                setText('kpiFrioCount', `${r.frio_count ?? 0} aportes`);
+                setText('kpiRaciones', (r.raciones_ayudadas ?? 0).toLocaleString('es-MX'));
+                setText('kpiRacionesPot', `de ${(r.raciones_potenciales ?? 0).toLocaleString('es-MX')} estimadas`);
+
+                // Compatibilidad con claves nuevas o anteriores de api_kpis_donante
+                const catLabels = data.categorias_dona?.labels || data.categorias?.labels || [];
+                const catValues = data.categorias_dona?.values || data.categorias?.values || [];
+
+                const volLabels = data.categorias_volumen?.labels || catLabels;
+                const volValues = data.categorias_volumen?.values || catValues;
+
+                const entLabels = data.entrega?.labels || data.logistica?.labels || [];
+                const entValues = data.entrega?.values || data.logistica?.values || [];
+
+                const consLabels = data.conservacion?.labels || [];
+                const consValues = data.conservacion?.values || [];
+
+                let urgLabels = data.urgencia?.labels || ['Hoy / Mañana (0-1d)', '2 a 3 días', '4 a 7 días', 'Más de 1 semana'];
+                let urgVals = data.urgencia?.values || [0, 0, 0, 0];
+
+                // Si la API devolvió los 6 buckets anteriores, los agrupamos en los 4 bloques de las píldoras y la gráfica
+                if (urgLabels.length === 6 && urgVals.length === 6) {
+                    const idxUrg = urgLabels.findIndex(l => l.includes('0-1') || l.toLowerCase().includes('urgente'));
+                    const idxProx = urgLabels.findIndex(l => l.includes('2-3') || l.toLowerCase().includes('próxim'));
+                    const idxMod = urgLabels.findIndex(l => l.includes('4-7') || l.toLowerCase().includes('moderad'));
+                    const idxMarg = urgLabels.findIndex(l => l.includes('8+') || l.toLowerCase().includes('margen'));
+
+                    urgLabels = ['Hoy / Mañana (0-1d)', '2 a 3 días', '4 a 7 días', 'Más de 1 semana'];
+                    urgVals = [
+                        Number(urgVals[idxUrg] || 0),
+                        Number(urgVals[idxProx] || 0),
+                        Number(urgVals[idxMod] || 0),
+                        Number(urgVals[idxMarg] || 0),
+                    ];
+                }
+
+                urgVals.forEach((v, i) => setText(`urgPill${i}`, v ?? 0));
+
+                const nota = document.getElementById('notaTiempoReal');
+                if (nota) {
+                    if (modoUrgencia === 'actual' && (r.caducados_count || 0) > 0) {
+                        nota.textContent = `Nota: ${r.caducados_count} lote(s) de este periodo ya superaron su fecha de caducidad respecto al día de hoy y no se suman en las barras vigentes.`;
+                        nota.style.display = 'block';
+                    } else {
+                        nota.style.display = 'none';
+                    }
+                }
+
+                // 1. Dona Categorías
+                renderChart('chartCategorias', 'vacioCategorias', {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            data: catValues,
+                            backgroundColor: PALETA,
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 10, padding: 10, font: { family: 'Plus Jakarta Sans', size: 11 } }
+                            },
+                            tooltip: { callbacks: { label: tooltipPorcentaje } }
+                        }
+                    }
+                }, catValues);
+
+                // 2. Barras Horizontales Volumen
+                renderChart('chartVolumen', 'vacioVolumen', {
+                    type: 'bar',
+                    data: {
+                        labels: volLabels,
+                        datasets: [{
+                            label: metaUnidad.largo,
+                            data: volValues,
+                            backgroundColor: '#5563e8',
+                            borderRadius: 8,
+                            maxBarThickness: 26,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: '#eef0f8' } },
+                            y: {
+                                grid: { display: false },
+                                ticks: {
+                                    font: { size: 11 },
+                                    callback: function(val) {
+                                        const txt = this.getLabelForValue(val);
+                                        return txt.length > 20 ? txt.slice(0, 18) + '…' : txt;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }, volValues);
+
+                // 3. Barras Verticales Urgencia
+                renderChart('chartUrgencia', 'vacioUrgencia', {
+                    type: 'bar',
+                    data: {
+                        labels: urgLabels,
+                        datasets: [{
+                            label: 'Lotes',
+                            data: urgVals,
+                            backgroundColor: COLORES_URGENCIA,
+                            borderRadius: 10,
+                            maxBarThickness: 60,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef0f8' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                }, urgVals);
+
+                // 4. Dona Modalidad de Entrega
+                renderChart('chartEntrega', 'vacioEntrega', {
+                    type: 'doughnut',
+                    data: {
+                        labels: entLabels,
+                        datasets: [{
+                            data: entValues,
+                            backgroundColor: ['#5563e8', '#10b981', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '56%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11.5 } } },
+                            tooltip: { callbacks: { label: tooltipPorcentaje } }
+                        }
+                    }
+                }, entValues);
+
+                // 5. Dona Requisitos de Conservación
+                renderChart('chartConservacion', 'vacioConservacion', {
+                    type: 'doughnut',
+                    data: {
+                        labels: consLabels,
+                        datasets: [{
+                            data: consValues,
+                            backgroundColor: ['#10b981', '#06b6d4', '#5563e8', '#f59e0b', '#8b5cf6'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '56%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11.5 } } },
+                            tooltip: { callbacks: { label: tooltipPorcentaje } }
+                        }
+                    }
+                }, consValues);
+
+            } catch (err) {
+                console.error('Error en cargarKpis:', err);
+                mostrarError(err.message);
+            }
+        }
+
+        ['filtroPeriodo', 'filtroEstado', 'filtroUnidad'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', cargarKpis);
+        });
+
+        const btnReg = document.getElementById('btnModoRegistro');
+        const btnHoy = document.getElementById('btnModoHoy');
+        const subUrg = document.getElementById('subUrgencia');
+
+        if (btnReg && btnHoy) {
+            btnReg.addEventListener('click', () => {
+                modoUrgencia = 'registro';
+                btnReg.classList.add('active');
+                btnHoy.classList.remove('active');
+                if (subUrg) subUrg.textContent = 'Calculado entre la fecha de registro y la Fecha de Caducidad / Consumo';
+                cargarKpis();
+            });
+
+            btnHoy.addEventListener('click', () => {
+                modoUrgencia = 'actual';
+                btnHoy.classList.add('active');
+                btnReg.classList.remove('active');
+                if (subUrg) subUrg.textContent = 'Días restantes reales desde hoy hasta la Fecha de Caducidad / Consumo';
+                cargarKpis();
+            });
+        }
+
+        const btnReset = document.getElementById('btnResetFiltros');
+        if (btnReset) {
+            btnReset.addEventListener('click', () => {
+                const p = document.getElementById('filtroPeriodo');
+                const e = document.getElementById('filtroEstado');
+                const u = document.getElementById('filtroUnidad');
+                if (p) p.value = '30';
+                if (e) e.value = 'ALL';
+                if (u) u.value = 'ALL';
+                if (btnReg) btnReg.click();
+                else cargarKpis();
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', cargarKpis);
+        } else {
+            cargarKpis();
+        }
+    } catch (initErr) {
+        console.error('Error al inicializar dashboard KPIs:', initErr);
+        mostrarError(`Error al inicializar: ${initErr.message}`);
+    }
+})();
+</script>
+{% endblock %}

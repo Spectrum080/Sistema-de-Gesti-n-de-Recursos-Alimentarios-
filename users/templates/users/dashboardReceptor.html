@@ -9,6 +9,75 @@
      Si van a cambiar o personalizar algo para este dashboard, reemplacen {{ block.super }} por su código HTML personalizado.
      No le muevan mas o creen otra plantilla, solito se hereda de dashboard.html
      ========================================================================= -->
+
 {% block contenido %}
     {{ block.super }}
+    <section class="caja-blanca" style="background:#ffffff; border-radius:22px; padding:38px 32px; box-shadow:0 6px 20px rgba(60,70,120,0.06); box-sizing:border-box;">
+    <div style="text-align:center;">
+        <h2 class="txt-principal" style="margin:0 0 8px; font-size:1.5rem; font-weight:800; color:#2b3044;">
+            ¿Cómo recibir donaciones en 4 simples pasos? 🚀
+        </h2>
+        <p class="txt-secundario" style="margin:0; font-size:0.88rem; color:#6b7084;">
+            Es súper rápido, intuitivo y todo se gestiona desde tu panel.
+        </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:28px 20px; margin-top:36px;">
+        <!-- Paso 1 -->
+        <div class="elem-gris" style="position:relative; background:#f8f9fe; border:1.5px solid #e4e7f2; border-radius:18px; padding:32px 18px 22px; text-align:center; box-sizing:border-box;">
+            <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#4f5ce8; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(79,92,232,0.28);">
+                1
+            </div>
+            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">👤</div>
+            <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
+                Tu Perfil
+            </h3>
+            <p class="txt-secundario" style="margin:0; font-size:0.8rem; line-height:1.55; color:#6b7084;">
+                Haz clic en <strong class="txt-principal" style="color:#2b3044;">tu nombre (arriba a la derecha)</strong> para completar tu perfil con los datos de tu organización, dirección y teléfono.
+            </p>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="elem-gris" style="position:relative; background:#f8f9fe; border:1.5px solid #e4e7f2; border-radius:18px; padding:32px 18px 22px; text-align:center; box-sizing:border-box;">
+            <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#4f5ce8; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(79,92,232,0.28);">
+                2
+            </div>
+            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">✨</div>
+            <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
+                Explora donaciones
+            </h3>
+            <p class="txt-secundario" style="margin:0; font-size:0.8rem; line-height:1.55; color:#6b7084;">
+                Entra a la opción <strong class="txt-principal" style="color:#2b3044;">Aceptar Donaciones</strong> en tu menú izquierdo para ver los alimentos disponibles en tiempo real.
+            </p>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="elem-gris" style="position:relative; background:#f8f9fe; border:1.5px solid #e4e7f2; border-radius:18px; padding:32px 18px 22px; text-align:center; box-sizing:border-box;">
+            <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#4f5ce8; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(79,92,232,0.28);">
+                3
+            </div>
+            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">🤝</div>
+            <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
+                Revisa y acepta
+            </h3>
+            <p class="txt-secundario" style="margin:0; font-size:0.8rem; line-height:1.55; color:#6b7084;">
+                Verifica la cantidad, fecha de caducidad y modalidad de entrega, y confirma para <strong class="txt-principal" style="color:#2b3044;">aceptar la donación</strong>.
+            </p>
+        </div>
+
+        <!-- Paso 4 -->
+        <div style="position:relative; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:18px; padding:32px 18px 22px; text-align:center; box-sizing:border-box;">
+            <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#0f9d58; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(15,157,88,0.28);">
+                4
+            </div>
+            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">✅</div>
+            <h3 style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#0b874b;">
+                ¡Todo listo!
+            </h3>
+            <p style="margin:0; font-size:0.8rem; line-height:1.55; color:#4b5563;">
+                Consulta el seguimiento en <strong style="color:#1f2937;">Historial de Donaciones</strong> y califica al donante al recibir el alimento.
+            </p>
+        </div>
+    </div>
+</section>
 {% endblock %}
