@@ -1,0 +1,161 @@
+{% extends "users/pdf/base_pdf.html" %}
+
+{% block title %}Recibo de Donación - {{ folio }}{% endblock %}
+
+{% block content %}
+<!-- Membrete institucional HAMBRE CERO -->
+<table class="header-table">
+    <tr>
+        <td style="width: 11%;">
+            {% if logo_data_uri %}
+            <img src="{{ logo_data_uri }}" class="brand-logo" alt="Hambre Cero" />
+            {% endif %}
+        </td>
+        <td style="width: 56%; padding-left: 6px;">
+            <div class="brand-title">HAMBRE CERO</div>
+            <div class="brand-subtitle">Sistema de Gestión de Recursos Alimentarios</div>
+            <div class="brand-contact">Av. Reforma 123, Ciudad de México · soporte@hambrecero.org</div>
+        </td>
+        <td style="width: 33%;">
+            <div class="folio-box">
+                <div class="folio-label">Comprobante Oficial</div>
+                <div class="folio-code">{{ folio }}</div>
+                <div class="folio-meta">Emitido: {{ fecha_emision }}</div>
+                <div class="folio-meta">Periodo: {{ periodo_label }}</div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- Título del documento -->
+<div class="doc-banner">
+    <div class="doc-title">RECIBO OFICIAL DE DONACIÓN</div>
+    <div class="doc-subtitle">Constancia formal de aportaciones alimentarias registradas y recibidas</div>
+</div>
+
+<!-- Carta formal de agradecimiento -->
+<div class="letter-box">
+    <div class="letter-salutation">¡Gracias por su generosidad y compromiso social!</div>
+    <p class="letter-text">
+        La aportación alimentaria que usted ha realizado marca una diferencia tangible en nuestra comunidad,
+        combatiendo el desperdicio de alimentos y respaldando directamente a comedores comunitarios,
+        albergues y familias en situación vulnerable.
+    </p>
+    <p class="letter-text-last">
+        El presente recibo certifica que <strong>HAMBRE CERO</strong> ha registrado y recibido con gratitud las
+        donaciones detalladas a continuación durante el periodo <strong>{{ periodo_label }}</strong>. Conserve este
+        documento como constancia oficial de sus entregas.
+    </p>
+</div>
+
+<!-- Datos del Donante -->
+<div class="section-heading">1. Información del Donante</div>
+<table class="info-table">
+    <tr>
+        <td style="width: 55%;">
+            <div class="info-label">Nombre / Razón Social</div>
+            <div class="info-value">{{ razon_social }}</div>
+        </td>
+        <td style="width: 45%;">
+            <div class="info-label">Teléfono de Contacto</div>
+            <div class="info-value-normal">{{ telefono }}</div>
+        </td>
+    </tr>
+    <tr>
+        <td style="width: 55%; border-bottom: none;">
+            <div class="info-label">Dirección Registrada</div>
+            <div class="info-value-normal">{{ direccion }}</div>
+        </td>
+        <td style="width: 45%; border-bottom: none;">
+            <div class="info-label">Correo Electrónico</div>
+            <div class="info-value-normal">{{ correo }}</div>
+        </td>
+    </tr>
+</table>
+
+<!-- Indicadores Resumen -->
+<table class="kpi-table">
+    <tr>
+        <td style="width: 33.3%;">
+            <div class="kpi-card">
+                <div class="kpi-label">Donaciones en Periodo</div>
+                <div class="kpi-value">{{ total_registros }}</div>
+            </div>
+        </td>
+        <td style="width: 33.3%;">
+            <div class="kpi-card">
+                <div class="kpi-label">Peso Total Aportado</div>
+                <div class="kpi-value">{{ peso_total_fmt }}</div>
+            </div>
+        </td>
+        <td style="width: 33.3%;">
+            <div class="kpi-card">
+                <div class="kpi-label">Recibidas / Aceptadas</div>
+                <div class="kpi-value-green">{{ total_aceptadas }}</div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- Tabla detallada de donaciones -->
+<div class="section-heading">2. Desglose de Donaciones Registradas y Recibidas</div>
+<table class="data-table" repeat="1">
+    <thead>
+        <tr>
+            <th style="width: 10%;">Folio</th>
+            <th style="width: 14%;">Fecha</th>
+            <th style="width: 32%;">Alimento</th>
+            <th style="width: 16%;">Cantidad</th>
+            <th style="width: 14%;">Caducidad</th>
+            <th style="width: 14%;">Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if filas %}
+            {% for f in filas %}
+            <tr class="{% cycle '' 'row-alt' %}">
+                <td class="cell-folio">{{ f.folio }}</td>
+                <td>{{ f.fecha }}</td>
+                <td class="cell-strong">{{ f.alimento }}</td>
+                <td>{{ f.cantidad }}</td>
+                <td>{{ f.caducidad }}</td>
+                <td class="{{ f.badge_class }}">{{ f.estado }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="6" class="empty-row">
+                    No se encontraron donaciones registradas en el periodo seleccionado.
+                </td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<!-- Bloque formal de Firma Institucional, Sello y QR -->
+<table class="signatures-wrapper">
+    <tr>
+        <td class="sig-cell" style="width: 24%;">
+            {% if seal_data_uri %}
+            <img src="{{ seal_data_uri }}" class="seal-img" alt="Sello Oficial Hambre Cero" />
+            {% endif %}
+            <div class="qr-caption">Sello de Recepción Oficial</div>
+        </td>
+        <td class="sig-cell" style="width: 52%;">
+            {% if firma_institucional_uri %}
+            <img src="{{ firma_institucional_uri }}" class="sig-img" alt="Firma Oficial Hambre Cero" />
+            {% endif %}
+            <div class="sig-line"></div>
+            <div class="sig-title">HAMBRE CERO — FIRMA INSTITUCIONAL</div>
+            <div class="sig-name">Lic. Mariana Valdés Morales</div>
+            <div class="sig-role">Dirección de Acopio y Gestión de Recursos Alimentarios</div>
+        </td>
+        <td class="sig-cell" style="width: 24%;">
+            {% if qr_data_uri %}
+            <img src="{{ qr_data_uri }}" class="qr-img" alt="Código QR de verificación" />
+            {% endif %}
+            <div class="qr-caption">Verificación Digital<br>{{ folio }}</div>
+        </td>
+    </tr>
+</table>
+{% endblock %}

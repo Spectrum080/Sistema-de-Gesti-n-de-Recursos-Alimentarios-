@@ -1,0 +1,177 @@
+{% extends "users/pdf/base_pdf.html" %}
+
+{% block title %}Informe de Gestión Receptor - {{ folio }}{% endblock %}
+
+{% block content %}
+<!-- Membrete formal del Informe de Receptor -->
+<table class="header-table">
+    <tr>
+        <td style="width: 11%;">
+            {% if logo_data_uri %}
+            <img src="{{ logo_data_uri }}" class="brand-logo" alt="Hambre Cero" />
+            {% endif %}
+        </td>
+        <td style="width: 56%; padding-left: 6px;">
+            <div class="brand-title">HAMBRE CERO</div>
+            <div class="brand-subtitle">Formato Oficial e Informe de Gestión de Donaciones</div>
+            <div class="brand-contact">Acopio, Verificación Sanitaria y Distribución a Asociaciones Beneficiarias</div>
+        </td>
+        <td style="width: 33%;">
+            <div class="folio-box">
+                <div class="folio-label">Folio de Gestión</div>
+                <div class="folio-code">{{ folio }}</div>
+                <div class="folio-meta">Emitido: {{ fecha_emision }}</div>
+                <div class="folio-meta">Periodo: {{ periodo_label }}</div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- Sección 1: Información de la Organización Receptora -->
+<div class="section-heading">1. Información de la Organización Receptora</div>
+<table class="info-table">
+    <tr>
+        <td style="width: 55%;">
+            <div class="info-label">Organización / Asociación Beneficiaria</div>
+            <div class="info-value">{{ nombre_org }}</div>
+        </td>
+        <td style="width: 45%;">
+            <div class="info-label">Responsable de Recepción</div>
+            <div class="info-value-normal">{{ responsable }}</div>
+        </td>
+    </tr>
+    <tr>
+        <td style="width: 55%; border-bottom: none;">
+            <div class="info-label">Dirección del Centro de Acopio</div>
+            <div class="info-value-normal">{{ direccion }}</div>
+        </td>
+        <td style="width: 45%; border-bottom: none;">
+            <div class="info-label">Contacto</div>
+            <div class="info-value-normal">{{ telefono }} · {{ correo }}</div>
+        </td>
+    </tr>
+</table>
+
+<!-- Sección 2: Resumen del Trabajo Realizado -->
+<div class="section-heading">2. Resumen del Trabajo Realizado y Entregas Canalizadas</div>
+<table class="kpi-table">
+    <tr>
+        <td style="width: 25%;">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Gestionadas</div>
+                <div class="kpi-value">{{ total_gestionadas }}</div>
+            </div>
+        </td>
+        <td style="width: 25%;">
+            <div class="kpi-card">
+                <div class="kpi-label">Aceptadas / Entreg.</div>
+                <div class="kpi-value-green">{{ total_aceptadas }}</div>
+            </div>
+        </td>
+        <td style="width: 25%;">
+            <div class="kpi-card">
+                <div class="kpi-label">KG Canalizados</div>
+                <div class="kpi-value-green">{{ peso_aceptado_fmt }}</div>
+            </div>
+        </td>
+        <td style="width: 25%;">
+            <div class="kpi-card">
+                <div class="kpi-label">Reserv. / Rechaz.</div>
+                <div class="kpi-value-amber">{{ total_reservadas }} / {{ total_rechazadas }}</div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- Sección 3: Desglose estructurado -->
+<div class="section-heading">3. Detalle de Alimentos Aceptados, Reservados y Gestionados</div>
+<table class="data-table" repeat="1">
+    <thead>
+        <tr>
+            <th style="width: 9%;">Folio</th>
+            <th style="width: 13%;">Fecha</th>
+            <th style="width: 20%;">Donante</th>
+            <th style="width: 23%;">Alimento</th>
+            <th style="width: 13%;">Cantidad</th>
+            <th style="width: 10%;">Peso</th>
+            <th style="width: 12%;">Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if filas %}
+            {% for f in filas %}
+            <tr class="{% cycle '' 'row-alt' %}">
+                <td class="cell-folio">{{ f.folio }}</td>
+                <td>{{ f.fecha }}</td>
+                <td>{{ f.origen }}</td>
+                <td class="cell-strong">{{ f.alimento }}</td>
+                <td>{{ f.cantidad }}</td>
+                <td>{{ f.peso }}</td>
+                <td class="{{ f.badge_class }}">{{ f.estado }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="7" class="empty-row">
+                    No se registran donaciones gestionadas por esta organización en el periodo seleccionado.
+                </td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<!-- Sección 4: Lista de verificación compacta -->
+<div class="section-heading">4. Verificación Sanitaria y Trazabilidad de Entrega</div>
+<table class="checklist-table">
+    <tr>
+        <td>
+            <span class="check-mark">[OK]</span> Control sanitario, condición física y fechas de caducidad verificadas.
+        </td>
+        <td>
+            <span class="check-mark">[OK]</span> Movimientos de inventario y trazabilidad registrados en HAMBRE CERO.
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <span class="check-mark">[OK]</span> Alimentos aceptados canalizados a comedores, albergues o asociaciones.
+        </td>
+        <td>
+            <span class="check-mark">[OK]</span> Evidencia fotográfica y bitácora respaldadas en el historial privado.
+        </td>
+    </tr>
+</table>
+
+<!-- Sección 5: Doble bloque formal de firmas imaginarias + Sello y QR -->
+<table class="signatures-wrapper">
+    <tr>
+        <td class="sig-cell" style="width: 39%;">
+            {% if firma_receptor_uri %}
+            <img src="{{ firma_receptor_uri }}" class="sig-img" alt="Firma Responsable Receptor" />
+            {% endif %}
+            <div class="sig-line-dark"></div>
+            <div class="sig-title-dark">FIRMA RESPONSABLE RECEPTOR</div>
+            <div class="sig-name">{{ nombre_org }}</div>
+            <div class="sig-role">Vo. Bo. Coordinación de Recepción y Entregas</div>
+        </td>
+        <td class="sig-cell" style="width: 22%;">
+            {% if seal_data_uri %}
+            <img src="{{ seal_data_uri }}" class="seal-img" alt="Sello Oficial Hambre Cero" />
+            {% endif %}
+            {% if qr_data_uri %}
+            <div style="margin-top: 4px;">
+                <img src="{{ qr_data_uri }}" class="qr-img" style="width: 48px; height: 48px;" alt="QR" />
+            </div>
+            {% endif %}
+        </td>
+        <td class="sig-cell" style="width: 39%;">
+            {% if firma_institucional_uri %}
+            <img src="{{ firma_institucional_uri }}" class="sig-img" alt="Firma Oficial Hambre Cero" />
+            {% endif %}
+            <div class="sig-line"></div>
+            <div class="sig-title">FIRMA OFICIAL — HAMBRE CERO</div>
+            <div class="sig-name">Lic. Mariana Valdés Morales</div>
+            <div class="sig-role">Vo. Bo. Dirección de Acopio y Trazabilidad</div>
+        </td>
+    </tr>
+</table>
+{% endblock %}

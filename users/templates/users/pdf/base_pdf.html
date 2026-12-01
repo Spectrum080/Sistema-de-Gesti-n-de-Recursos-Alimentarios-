@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Documento Oficial - HAMBRE CERO{% endblock %}</title>
+    <style>
+        @page {
+            size: letter portrait;
+            margin: 1.5cm 1.5cm 1.9cm 1.5cm;
+            {% if watermark_path %}
+            background-image: url("{{ watermark_path }}");
+            {% endif %}
+            @frame footer_frame {
+                -pdf-frame-content: footer_content;
+                left: 1.5cm;
+                right: 1.5cm;
+                bottom: 0.65cm;
+                height: 1.0cm;
+            }
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 9pt;
+            color: #1F2538;
+            line-height: 1.42;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Encabezado institucional */
+        .header-table {
+            width: 100%;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #4A5CE8;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+        }
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+        }
+        .brand-title {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #3B49CE;
+            letter-spacing: 0.5px;
+            margin: 0;
+            padding: 0;
+        }
+        .brand-subtitle {
+            font-size: 8pt;
+            color: #5C647A;
+            margin-top: 2px;
+        }
+        .brand-contact {
+            font-size: 7.4pt;
+            color: #7A8299;
+            margin-top: 2px;
+        }
+        .folio-box {
+            background-color: #F3F5FF;
+            border: 1px solid #C9D2FA;
+            padding: 7px 10px;
+            text-align: right;
+        }
+        .folio-label {
+            font-size: 6.8pt;
+            font-weight: bold;
+            color: #5C647A;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .folio-code {
+            font-size: 9.5pt;
+            font-weight: bold;
+            color: #3B49CE;
+            margin-top: 2px;
+        }
+        .folio-meta {
+            font-size: 7.4pt;
+            color: #5C647A;
+            margin-top: 2px;
+        }
+
+        /* Títulos de documento y secciones */
+        .doc-banner {
+            text-align: center;
+            margin: 8px 0 12px 0;
+        }
+        .doc-title {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #1B2138;
+            letter-spacing: 0.3px;
+            margin: 0;
+        }
+        .doc-subtitle {
+            font-size: 8.5pt;
+            color: #5C647A;
+            margin-top: 3px;
+        }
+
+        .section-heading {
+            font-size: 8.6pt;
+            font-weight: bold;
+            color: #3B49CE;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-left: 3px solid #4A5CE8;
+            padding-left: 7px;
+            margin: 12px 0 6px 0;
+        }
+
+        /* Carta de agradecimiento / constancia */
+        .letter-box {
+            background-color: #FAFBFD;
+            border: 1px solid #E3E7F4;
+            border-left: 3px solid #4A5CE8;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+        }
+        .letter-salutation {
+            font-size: 10pt;
+            font-weight: bold;
+            color: #3B49CE;
+            margin: 0 0 4px 0;
+        }
+        .letter-text {
+            font-size: 8.6pt;
+            color: #2B3248;
+            margin: 0 0 5px 0;
+            text-align: justify;
+        }
+        .letter-text-last {
+            font-size: 8.6pt;
+            color: #2B3248;
+            margin: 0;
+            text-align: justify;
+        }
+
+        /* Tarjetas de datos de usuario / organización */
+        .info-table {
+            width: 100%;
+            background-color: #F8F9FD;
+            border: 1px solid #DCE2F2;
+            margin-bottom: 11px;
+        }
+        .info-table td {
+            padding: 6px 10px;
+            font-size: 8.4pt;
+            vertical-align: top;
+            border-bottom: 0.5px solid #E8ECF7;
+        }
+        .info-label {
+            font-size: 7pt;
+            font-weight: bold;
+            color: #67708A;
+            text-transform: uppercase;
+        }
+        .info-value {
+            font-size: 8.8pt;
+            font-weight: bold;
+            color: #1F2538;
+            margin-top: 1px;
+        }
+        .info-value-normal {
+            font-size: 8.5pt;
+            color: #2B3248;
+            margin-top: 1px;
+        }
+
+        /* Tarjetas KPI */
+        .kpi-table {
+            width: 100%;
+            margin: 0 0 12px 0;
+        }
+        .kpi-table td {
+            padding: 0 3px;
+        }
+        .kpi-card {
+            background-color: #F3F5FF;
+            border: 1px solid #D5DDF8;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        .kpi-label {
+            font-size: 6.8pt;
+            font-weight: bold;
+            color: #5E6780;
+            text-transform: uppercase;
+        }
+        .kpi-value {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #3B49CE;
+            margin-top: 3px;
+        }
+        .kpi-value-green {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #138A4B;
+            margin-top: 3px;
+        }
+        .kpi-value-amber {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #C76C12;
+            margin-top: 3px;
+        }
+
+        /* Tabla principal de donaciones */
+        .data-table {
+            width: 100%;
+            margin-bottom: 12px;
+            -pdf-keep-in-frame-mode: shrink;
+        }
+        .data-table thead th {
+            background-color: #3B49CE;
+            color: #FFFFFF;
+            font-size: 7.5pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 6px 6px;
+            text-align: left;
+            border: 0.5px solid #3B49CE;
+        }
+        .data-table tbody td {
+            font-size: 8pt;
+            color: #232A40;
+            padding: 5.5px 6px;
+            border-bottom: 0.6px solid #E2E7F4;
+            border-left: 0.4px solid #EEF1F8;
+            border-right: 0.4px solid #EEF1F8;
+            vertical-align: middle;
+        }
+        .row-alt {
+            background-color: #F9FAFE;
+        }
+        .cell-folio {
+            font-weight: bold;
+            color: #3B49CE;
+        }
+        .cell-strong {
+            font-weight: bold;
+            color: #1B2138;
+        }
+        .empty-row {
+            text-align: center;
+            color: #6B738C;
+            font-style: italic;
+            padding: 14px 8px;
+            background-color: #F9FAFE;
+        }
+
+        /* Badges de estado */
+        .data-table tbody td.badge-ok {
+            color: #0F7A41;
+            font-weight: bold;
+        }
+        .data-table tbody td.badge-warn {
+            color: #C46A10;
+            font-weight: bold;
+        }
+        .data-table tbody td.badge-err {
+            color: #C42B37;
+            font-weight: bold;
+        }
+
+        /* Lista de verificación compacta */
+        .checklist-table {
+            width: 100%;
+            background-color: #FAFBFD;
+            border: 1px solid #E2E7F4;
+            margin-bottom: 12px;
+        }
+        .checklist-table td {
+            width: 50%;
+            padding: 5px 9px;
+            font-size: 7.9pt;
+            color: #2B3248;
+            vertical-align: top;
+        }
+        .check-mark {
+            color: #138A4B;
+            font-weight: bold;
+        }
+
+        /* Bloque de firmas, sello y QR */
+        .signatures-wrapper {
+            width: 100%;
+            margin-top: 10px;
+            page-break-inside: avoid;
+        }
+        .sig-cell {
+            text-align: center;
+            vertical-align: bottom;
+            padding: 4px 8px;
+        }
+        .sig-img {
+            width: 145px;
+            height: 48px;
+        }
+        .seal-img {
+            width: 72px;
+            height: 72px;
+        }
+        .qr-img {
+            width: 64px;
+            height: 64px;
+        }
+        .sig-line {
+            border-top: 1px solid #3B49CE;
+            margin: 3px 12px 4px 12px;
+        }
+        .sig-line-dark {
+            border-top: 1px solid #2B3248;
+            margin: 3px 12px 4px 12px;
+        }
+        .sig-title {
+            font-size: 8.2pt;
+            font-weight: bold;
+            color: #3B49CE;
+        }
+        .sig-title-dark {
+            font-size: 8.2pt;
+            font-weight: bold;
+            color: #1F2538;
+        }
+        .sig-name {
+            font-size: 7.8pt;
+            color: #2B3248;
+            margin-top: 1px;
+        }
+        .sig-role {
+            font-size: 7pt;
+            color: #6B738C;
+            font-style: italic;
+            margin-top: 1px;
+        }
+        .qr-caption {
+            font-size: 6.5pt;
+            color: #6B738C;
+            margin-top: 2px;
+        }
+
+        /* Pie de página institucional */
+        .footer-bar {
+            width: 100%;
+            border-top: 0.8px solid #D8DFF2;
+            padding-top: 5px;
+            font-size: 7.2pt;
+            color: #6D758F;
+        }
+        .footer-bar td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    {% block content %}{% endblock %}
+
+    <div id="footer_content">
+        <table class="footer-bar">
+            <tr>
+                <td style="width: 72%; text-align: left;">
+                    <strong>HAMBRE CERO</strong> · {{ footer_doc_label }} · Documento generado automáticamente con validez de control interno
+                </td>
+                <td style="width: 28%; text-align: right;">
+                    Página <pdf:pagenumber> de <pdf:pagecount>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>
