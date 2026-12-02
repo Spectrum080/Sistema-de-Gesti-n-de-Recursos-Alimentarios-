@@ -11,6 +11,34 @@
      ========================================================================= -->
 
 {% block contenido %}
+
+<!-- Recuadro azul/violeta: Panel General de Donaciones -->
+    <div style="margin-bottom: 24px;">
+        <section aria-label="Panel General de Donaciones" style="position: relative; width: 100%; border-radius: 24px; padding: 34px 40px; background: linear-gradient(90deg, #3b44e6 0%, #5865f2 55%, #6d7cf7 100%); box-shadow: 0 18px 36px -12px rgba(59, 68, 230, 0.35); color: #ffffff; overflow: hidden; box-sizing: border-box;">
+            <div style="position: relative; z-index: 2; max-width: 720px; box-sizing: border-box;">
+                <span style="display: inline-block; background-color: rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 16px; border-radius: 999px; margin-bottom: 14px; backdrop-filter: blur(4px); box-sizing: border-box;">
+                    RESUMEN DE ACTIVIDAD
+                </span>
+
+                <h1 style="font-size: 2rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px 0; color: #ffffff; box-sizing: border-box;">
+                    Panel General de Donaciones
+                </h1>
+
+                <p style="font-size: 0.92rem; line-height: 1.5; color: rgba(255, 255, 255, 0.92); font-weight: 400; margin: 0; box-sizing: border-box;">
+                    Supervisión de entregas de alimentos, inventario y caducidades en tiempo real.
+                </p>
+            </div>
+
+            <!-- Paquete decorativo sutil a la derecha -->
+            <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position: absolute; right: 44px; bottom: -16px; width: 150px; height: 150px; z-index: 1; pointer-events: none; transform: rotate(8deg); opacity: 0.22;">
+                <path d="M22 44L70 18L118 44V98L70 124L22 98V44Z" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+                <path d="M22 44L70 70L118 44" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+                <path d="M70 70V124" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+                <path d="M46 31L94 57" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+            </svg>
+        </section>
+    </div>
+    
     {{ block.super }}
     <section class="caja-blanca" style="background:#ffffff; border-radius:22px; padding:38px 32px; box-shadow:0 6px 20px rgba(60,70,120,0.06); box-sizing:border-box;">
     <div style="text-align:center;">

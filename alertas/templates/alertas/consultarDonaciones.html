@@ -25,56 +25,73 @@
     }
 </style>
 
-<!-- ENCABEZADO Y FILTRO POR CATEGORÍA PROCESADO 100% EN PYTHON -->
-<div style="margin-bottom: -16px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
-    <div>
-        <!-- Título principal de la vista según el rol -->
-        <h1 class="txt-principal" style="font-size:2rem; font-weight:800; margin:0 0 4px; color:#2b3044;">
-            {% if es_receptor %}Consultar y Aceptar Donaciones{% else %}Mis Donaciones{% endif %}
-        </h1>
-        <!-- Subtítulo descriptivo utilizando el término Comentarios -->
-        <p class="txt-secundario" style="font-size:0.9rem; color:#6b7084; margin:0;">
-            {% if es_receptor %}
-                Analiza las donaciones recibidas de cualquier usuario, revisa su evidencia fotográfica, agrega comentarios, cambia su estado o quítalas
-            {% else %}
-                Seguimiento encapsulado únicamente de las entregas que has registrado con su categoría, evidencia y comentarios del receptor
-            {% endif %}
-        </p>
-    </div>
+<!-- BANNER PRINCIPAL PROCESADO 100% EN PYTHON -->
+<div style="margin-bottom: 22px;">
+    <section aria-label="Mis Donaciones" style="position: relative; width: 100%; border-radius: 24px; padding: 34px 40px; background: linear-gradient(90deg, #3b44e6 0%, #5865f2 55%, #6d7cf7 100%); box-shadow: 0 18px 36px -12px rgba(59, 68, 230, 0.35); color: #ffffff; overflow: hidden; box-sizing: border-box;">
+        <div style="position: relative; z-index: 2; max-width: 720px; box-sizing: border-box;">
+            <span style="display: inline-block; background-color: rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 16px; border-radius: 999px; margin-bottom: 14px; backdrop-filter: blur(4px); box-sizing: border-box;">
+                HISTORIAL E IMPACTO ALIMENTARIO
+            </span>
 
-    <!-- Formulario GET para filtrar por categoría directamente desde Python -->
-    <form method="GET" action="{% url 'consultarDonaciones' %}" style="display:flex; align-items:center; gap:10px; margin:0;">
-        <!-- Conserva el rol activo al aplicar el filtro -->
-        <input type="hidden" name="rol" value="{{ rol_actual }}">
-        <!-- Etiqueta descriptiva del selector -->
-        <span class="txt-secundario" style="font-size:0.8rem; font-weight:700; color:#6b7084;">Categoría:</span>
-        <!-- Selector con todas las categorías válidas del centro de acopio -->
-        <select name="categoria" class="elem-gris txt-principal" style="background:#ffffff; border:1px solid #e4e7f2; border-radius:12px; padding:10px 16px; font:600 0.84rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; outline:none;">
-            <option value="TODAS" {% if categoria_actual == 'TODAS' %}selected{% endif %}>Todas ({{ total_general }})</option>
-            <option value="AGUA_EMBOTELLADA" {% if categoria_actual == 'AGUA_EMBOTELLADA' %}selected{% endif %}>Agua Embotellada y Bebidas</option>
-            <option value="COMIDA_ENLATADA" {% if categoria_actual == 'COMIDA_ENLATADA' %}selected{% endif %}>Comida Enlatada y Conservas</option>
-            <option value="GRANOS_ABARROTES" {% if categoria_actual == 'GRANOS_ABARROTES' %}selected{% endif %}>Granos, Semillas y Abarrotes</option>
-            <option value="LACTEOS" {% if categoria_actual == 'LACTEOS' %}selected{% endif %}>Lácteos y Derivados</option>
-            <option value="FRUTAS_VERDURAS" {% if categoria_actual == 'FRUTAS_VERDURAS' %}selected{% endif %}>Frutas y Verduras Frescas</option>
-            <option value="COMIDA_PREPARADA" {% if categoria_actual == 'COMIDA_PREPARADA' %}selected{% endif %}>Comida Preparada</option>
-            <option value="INFANTIL" {% if categoria_actual == 'INFANTIL' %}selected{% endif %}>Alimento Infantil y Fórmula</option>
-            <option value="DESPENSA" {% if categoria_actual == 'DESPENSA' %}selected{% endif %}>Despensa Básica Armable</option>
-            <option value="OTRO" {% if categoria_actual == 'OTRO' %}selected{% endif %}>Otro</option>
-        </select>
-        <!-- Botón que envía la consulta GET al servidor -->
-        <button type="submit" style="border:none; background:#7287fe; color:#ffffff; padding:10px 16px; border-radius:12px; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
-            Filtrar
-        </button>
-    </form>
+            <!-- Título principal de la vista según el rol -->
+            <h1 class="txt-principal" style="font-size: 2rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px 0; color: #ffffff; box-sizing: border-box;">
+                {% if es_receptor %}Consultar y Aceptar Donaciones{% else %}Mis Donaciones{% endif %}
+            </h1>
+
+            <!-- Subtítulo descriptivo utilizando el término Comentarios -->
+            <p class="txt-secundario" style="font-size: 0.92rem; line-height: 1.5; color: rgba(255, 255, 255, 0.92); font-weight: 400; margin: 0; box-sizing: border-box;">
+                {% if es_receptor %}
+                    Analiza las donaciones recibidas de cualquier usuario, revisa su evidencia fotográfica, agrega comentarios, cambia su estado o quítalas
+                {% else %}
+                    Seguimiento encapsulado únicamente de las entregas que has registrado con su categoría, evidencia y comentarios del receptor
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Paquete decorativo sutil a la derecha -->
+        <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position: absolute; right: 44px; bottom: -16px; width: 150px; height: 150px; z-index: 1; pointer-events: none; transform: rotate(8deg); opacity: 0.22;">
+            <path d="M22 44L70 18L118 44V98L70 124L22 98V44Z" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+            <path d="M22 44L70 70L118 44" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+            <path d="M70 70V124" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+            <path d="M46 31L94 57" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+        </svg>
+    </section>
 </div>
 
 <!-- CONTENEDORA DE LA TABLA DE DONACIONES -->
 <div class="caja-blanca" style="background:#ffffff; border-radius:18px; padding:28px; box-shadow:0 6px 20px rgba(60,70,120,0.06); box-sizing:border-box;">
 
-    <!-- Encabezado interno con el título y el contador de registros visibles -->
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h2 class="txt-principal" style="font-size:1.15rem; font-weight:800; margin:0; color:#2b3044;">Registro de Donaciones</h2>
-        <span class="txt-secundario" style="font-size:0.82rem; font-weight:600; color:#6b7084;">Total: {{ total_registros }} registros</span>
+    <!-- Encabezado interno con título, contador y filtro por categoría integrado -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:22px;">
+        <div style="display:flex; align-items:baseline; flex-wrap:wrap; gap:12px;">
+            <h2 class="txt-principal" style="font-size:1.15rem; font-weight:800; margin:0; color:#2b3044;">Registro de Donaciones</h2>
+            <span class="txt-secundario" style="font-size:0.82rem; font-weight:600; color:#6b7084;">Total: {{ total_registros }} registros</span>
+        </div>
+
+        <!-- Formulario GET para filtrar por categoría directamente desde Python -->
+        <form method="GET" action="{% url 'consultarDonaciones' %}" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0;">
+            <!-- Conserva el rol activo al aplicar el filtro -->
+            <input type="hidden" name="rol" value="{{ rol_actual }}">
+            <!-- Etiqueta descriptiva del selector -->
+            <span class="txt-secundario" style="font-size:0.78rem; font-weight:700; color:#6b7084;">Categoría:</span>
+            <!-- Selector con todas las categorías válidas del centro de acopio -->
+            <select name="categoria" class="elem-gris txt-principal" style="background:#f8f9ff; border:1px solid #e4e7f2; border-radius:10px; padding:8px 14px; font:600 0.82rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; outline:none;">
+                <option value="TODAS" {% if categoria_actual == 'TODAS' %}selected{% endif %}>Todas ({{ total_general }})</option>
+                <option value="AGUA_EMBOTELLADA" {% if categoria_actual == 'AGUA_EMBOTELLADA' %}selected{% endif %}>Agua Embotellada y Bebidas</option>
+                <option value="COMIDA_ENLATADA" {% if categoria_actual == 'COMIDA_ENLATADA' %}selected{% endif %}>Comida Enlatada y Conservas</option>
+                <option value="GRANOS_ABARROTES" {% if categoria_actual == 'GRANOS_ABARROTES' %}selected{% endif %}>Granos, Semillas y Abarrotes</option>
+                <option value="LACTEOS" {% if categoria_actual == 'LACTEOS' %}selected{% endif %}>Lácteos y Derivados</option>
+                <option value="FRUTAS_VERDURAS" {% if categoria_actual == 'FRUTAS_VERDURAS' %}selected{% endif %}>Frutas y Verduras Frescas</option>
+                <option value="COMIDA_PREPARADA" {% if categoria_actual == 'COMIDA_PREPARADA' %}selected{% endif %}>Comida Preparada</option>
+                <option value="INFANTIL" {% if categoria_actual == 'INFANTIL' %}selected{% endif %}>Alimento Infantil y Fórmula</option>
+                <option value="DESPENSA" {% if categoria_actual == 'DESPENSA' %}selected{% endif %}>Despensa Básica Armable</option>
+                <option value="OTRO" {% if categoria_actual == 'OTRO' %}selected{% endif %}>Otro</option>
+            </select>
+            <!-- Botón que envía la consulta GET al servidor -->
+            <button type="submit" style="border:none; background:#5865f2; color:#ffffff; padding:8px 14px; border-radius:10px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
+                Filtrar
+            </button>
+        </form>
     </div>
 
     <!-- Contenedor de tabla con espacio holgado entre columnas -->
@@ -144,7 +161,7 @@
                                     <!-- Botón para cerrar el modal de evidencia -->
                                     <label for="modal-evidencia-{{ d.raw_id }}" style="display:inline-block; padding:10px 24px; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
                                         Cerrar Evidencia
-                                    </button>
+                                    </label>
                                 </div>
                             </div>
                         {% else %}

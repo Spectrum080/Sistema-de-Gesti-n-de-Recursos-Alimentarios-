@@ -25,135 +25,154 @@
     }
 </style>
 
-<!-- ENCABEZADO Y FILTRO POR CATEGORÍA PROCESADO 100% EN PYTHON -->
-<div style="margin-bottom: -16px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
-    <div>
-        <!-- Título principal del historial -->
-        <h1 class="txt-principal" style="font-size:2rem; font-weight:800; margin:0 0 4px; color:#2b3044;">Historial de Donaciones</h1>
-        <!-- Descripción del encapsulamiento por cuenta de receptor -->
-        <p class="txt-secundario" style="font-size:0.9rem; color:#6b7084; margin:0;">Registro histórico privado de las donaciones que tu cuenta de receptor ha aceptado, rechazado o reservado</p>
-    </div>
+<!-- BANNER PRINCIPAL DE ANCHO COMPLETO -->
+<div style="margin-bottom: 24px; width: 100%; box-sizing: border-box;">
+    <section aria-label="Historial de Donaciones" style="position: relative; width: 100%; max-width: none; margin: 0; border-radius: 24px; padding: 34px 40px; background: linear-gradient(90deg, #3b44e6 0%, #5865f2 55%, #6d7cf7 100%); box-shadow: 0 18px 36px -12px rgba(59, 68, 230, 0.35); color: #ffffff; overflow: hidden; box-sizing: border-box;">
+        <div style="position: relative; z-index: 2; max-width: 720px; box-sizing: border-box;">
+            <span style="display: inline-block; background-color: rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 16px; border-radius: 999px; margin-bottom: 14px; backdrop-filter: blur(4px); box-sizing: border-box;">
+                REGISTRO HISTÓRICO
+            </span>
 
-    <!-- Formulario GET para filtrar por categoría directamente desde la vista de Python -->
-    <form method="GET" action="{% url 'historialDonaciones' %}" style="display:flex; align-items:center; gap:10px; margin:0;">
-        <!-- Mantiene el rol activo en la URL -->
-        <input type="hidden" name="rol" value="{{ rol_actual }}">
-        <!-- Etiqueta descriptiva del filtro -->
-        <span class="txt-secundario" style="font-size:0.8rem; font-weight:700; color:#6b7084;">Filtrar categoría:</span>
-        <!-- Selector con las categorías válidas del centro de acopio -->
-        <select name="categoria" class="elem-gris txt-principal" style="background:#ffffff; border:1px solid #e4e7f2; border-radius:12px; padding:10px 16px; font:600 0.84rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; outline:none;">
-            <option value="TODAS" {% if categoria_actual == 'TODAS' %}selected{% endif %}>Todas las categorías ({{ total_general }})</option>
-            <option value="AGUA_EMBOTELLADA" {% if categoria_actual == 'AGUA_EMBOTELLADA' %}selected{% endif %}>Agua Embotellada y Bebidas</option>
-            <option value="COMIDA_ENLATADA" {% if categoria_actual == 'COMIDA_ENLATADA' %}selected{% endif %}>Comida Enlatada y Conservas</option>
-            <option value="GRANOS_ABARROTES" {% if categoria_actual == 'GRANOS_ABARROTES' %}selected{% endif %}>Granos, Semillas y Abarrotes</option>
-            <option value="LACTEOS" {% if categoria_actual == 'LACTEOS' %}selected{% endif %}>Lácteos y Derivados</option>
-            <option value="FRUTAS_VERDURAS" {% if categoria_actual == 'FRUTAS_VERDURAS' %}selected{% endif %}>Frutas y Verduras Frescas</option>
-            <option value="COMIDA_PREPARADA" {% if categoria_actual == 'COMIDA_PREPARADA' %}selected{% endif %}>Comida Preparada</option>
-            <option value="INFANTIL" {% if categoria_actual == 'INFANTIL' %}selected{% endif %}>Alimento Infantil y Fórmula</option>
-            <option value="DESPENSA" {% if categoria_actual == 'DESPENSA' %}selected{% endif %}>Despensa Básica Armable</option>
-            <option value="OTRO" {% if categoria_actual == 'OTRO' %}selected{% endif %}>Otro</option>
-        </select>
-        <!-- Botón de envío del filtro -->
-        <button type="submit" style="border:none; background:#7287fe; color:#ffffff; padding:10px 16px; border-radius:12px; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
-            Filtrar
-        </button>
-    </form>
+            <h1 style="font-size: 2rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px 0; color: #ffffff; box-sizing: border-box;">
+                Historial de Donaciones
+            </h1>
+
+            <p style="font-size: 0.92rem; line-height: 1.5; color: rgba(255, 255, 255, 0.92); font-weight: 400; margin: 0; box-sizing: border-box;">
+                Consulta el registro completo de entregas realizadas, pesos aportados y estados de cada donación.
+            </p>
+        </div>
+
+        <!-- Paquete decorativo sutil a la derecha -->
+        <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position: absolute; right: 44px; bottom: -16px; width: 150px; height: 150px; z-index: 1; pointer-events: none; transform: rotate(8deg); opacity: 0.22;">
+            <path d="M22 44L70 18L118 44V98L70 124L22 98V44Z" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+            <path d="M22 44L70 70L118 44" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+            <path d="M70 70V124" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+            <path d="M46 31L94 57" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+        </svg>
+    </section>
 </div>
 
 <!-- CONTENEDORA DE TABLA DE HISTORIAL ENCAPSULADO -->
-<div class="caja-blanca" style="background:#ffffff; border-radius:18px; padding:28px; box-shadow:0 6px 20px rgba(60,70,120,0.06); box-sizing:border-box;">
+<div class="caja-blanca" style="background: #ffffff; border-radius: 18px; padding: 28px; box-shadow: 0 6px 20px rgba(60,70,120,0.06); box-sizing: border-box;">
 
-    <!-- Encabezado interno con contador de registros del receptor -->
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
-        <h2 class="txt-principal" style="font-size:1.15rem; font-weight:800; margin:0; color:#2b3044;">Mi Historial de Recepciones Gestionadas</h2>
-        <span class="txt-secundario" style="font-size:0.82rem; font-weight:600; color:#6b7084;">Total: {{ total_registros }} donaciones en tu historial</span>
+    <!-- Encabezado interno con título, contador y filtro por categoría a la derecha -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+            <h2 class="txt-principal" style="font-size: 1.15rem; font-weight: 800; margin: 0; color: #2b3044;">Mi historial</h2>
+            <span class="txt-secundario" style="font-size: 0.82rem; font-weight: 600; color: #6b7084;">Total: {{ total_registros }} donaciones en tu historial</span>
+        </div>
+
+        <!-- Formulario GET para filtrar por categoría directamente desde la vista de Python -->
+        <form method="GET" action="{% url 'historialDonaciones' %}" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0;">
+            <!-- Mantiene el rol activo en la URL -->
+            <input type="hidden" name="rol" value="{{ rol_actual }}">
+            <!-- Etiqueta descriptiva del filtro -->
+            <span class="txt-secundario" style="font-size: 0.8rem; font-weight: 700; color: #6b7084;">Categoría:</span>
+            <!-- Selector con las categorías válidas del centro de acopio -->
+            <select name="categoria" class="elem-gris txt-principal" style="background: #ffffff; border: 1px solid #e4e7f2; border-radius: 12px; padding: 9px 14px; font: 600 0.84rem 'Plus Jakarta Sans', sans-serif; color: #2b3044; cursor: pointer; outline: none;">
+                <option value="TODAS" {% if categoria_actual == 'TODAS' %}selected{% endif %}>Todas ({{ total_general }})</option>
+                <option value="AGUA_EMBOTELLADA" {% if categoria_actual == 'AGUA_EMBOTELLADA' %}selected{% endif %}>Agua Embotellada y Bebidas</option>
+                <option value="COMIDA_ENLATADA" {% if categoria_actual == 'COMIDA_ENLATADA' %}selected{% endif %}>Comida Enlatada y Conservas</option>
+                <option value="GRANOS_ABARROTES" {% if categoria_actual == 'GRANOS_ABARROTES' %}selected{% endif %}>Granos, Semillas y Abarrotes</option>
+                <option value="LACTEOS" {% if categoria_actual == 'LACTEOS' %}selected{% endif %}>Lácteos y Derivados</option>
+                <option value="FRUTAS_VERDURAS" {% if categoria_actual == 'FRUTAS_VERDURAS' %}selected{% endif %}>Frutas y Verduras Frescas</option>
+                <option value="COMIDA_PREPARADA" {% if categoria_actual == 'COMIDA_PREPARADA' %}selected{% endif %}>Comida Preparada</option>
+                <option value="INFANTIL" {% if categoria_actual == 'INFANTIL' %}selected{% endif %}>Alimento Infantil y Fórmula</option>
+                <option value="DESPENSA" {% if categoria_actual == 'DESPENSA' %}selected{% endif %}>Despensa Básica Armable</option>
+                <option value="OTRO" {% if categoria_actual == 'OTRO' %}selected{% endif %}>Otro</option>
+            </select>
+            <!-- Botón de envío del filtro -->
+            <button type="submit" style="border: none; background: #7287fe; color: #ffffff; padding: 9px 16px; border-radius: 12px; font: 700 0.82rem 'Plus Jakarta Sans', sans-serif; cursor: pointer;">
+                Filtrar
+            </button>
+        </form>
     </div>
 
     <!-- Tabla de historial con modales centrados para Evidencia y Comentarios -->
-    <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem;">
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
             <thead>
-                <tr class="linea-divisoria txt-secundario" style="border-bottom:1.5px solid #edf0f7; color:#6b7084;">
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">ID</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Donante</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Alimento</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Categoría</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Cantidad</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Tipo</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Caducidad</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Evidencia</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Comentarios</th>
-                    <th style="padding:14px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; white-space:nowrap;">Estado</th>
+                <tr class="linea-divisoria txt-secundario" style="border-bottom: 1.5px solid #edf0f7; color: #6b7084;">
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">ID</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Donante</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Alimento</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Categoría</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Cantidad</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Tipo</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Caducidad</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Evidencia</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Comentarios</th>
+                    <th style="padding: 14px 14px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap;">Estado</th>
                 </tr>
             </thead>
 
             <!-- Filas paginadas por Django Paginator sin bordes en Categoría ni en Tipo -->
             <tbody>
                 {% for d in donaciones %}
-                <tr class="linea-divisoria" style="border-bottom:1px solid #f4f6fb;">
+                <tr class="linea-divisoria" style="border-bottom: 1px solid #f4f6fb;">
                     <!-- ID formateado clicable hacia la vista de detalle completo -->
-                    <td style="padding:16px 14px; font-weight:800; white-space:nowrap;">
-                        <a href="{% url 'detalle_donacion' d.raw_id %}" style="color:#7287fe; text-decoration:none;">
+                    <td style="padding: 16px 14px; font-weight: 800; white-space: nowrap;">
+                        <a href="{% url 'detalle_donacion' d.raw_id %}" style="color: #7287fe; text-decoration: none;">
                             #{{ d.id }}
                         </a>
                     </td>
                     <!-- Nombre del donante -->
-                    <td class="txt-principal" style="padding:16px 14px; font-weight:600; color:#2b3044;">{{ d.donante }}</td>
+                    <td class="txt-principal" style="padding: 16px 14px; font-weight: 600; color: #2b3044;">{{ d.donante }}</td>
                     <!-- Nombre del alimento -->
-                    <td class="txt-principal" style="padding:16px 14px; font-weight:700; color:#2b3044;">{{ d.alimento }}</td>
+                    <td class="txt-principal" style="padding: 16px 14px; font-weight: 700; color: #2b3044;">{{ d.alimento }}</td>
                     <!-- Categoría sin bordes y en una sola línea -->
-                    <td style="padding:16px 14px;">
-                        <span class="pildora-historial" style="background:#eff2fe; color:#7287fe; padding:6px 14px; border-radius:999px; font-weight:700; font-size:0.75rem;">{{ d.clasificacion }}</span>
+                    <td style="padding: 16px 14px;">
+                        <span class="pildora-historial" style="background: #eff2fe; color: #7287fe; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.75rem;">{{ d.clasificacion }}</span>
                     </td>
                     <!-- Cantidad registrada -->
-                    <td class="txt-principal" style="padding:16px 14px; font-weight:700; color:#2b3044; white-space:nowrap;">{{ d.cantidad }}</td>
+                    <td class="txt-principal" style="padding: 16px 14px; font-weight: 700; color: #2b3044; white-space: nowrap;">{{ d.cantidad }}</td>
                     <!-- Tipo sin bordes -->
-                    <td style="padding:16px 14px;">
-                        <span class="pildora-historial" style="background:#f4f6fb; color:#6b7084; padding:6px 14px; border-radius:999px; font-weight:600; font-size:0.78rem;">{{ d.tipo }}</span>
+                    <td style="padding: 16px 14px;">
+                        <span class="pildora-historial" style="background: #f4f6fb; color: #6b7084; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 0.78rem;">{{ d.tipo }}</span>
                     </td>
                     <!-- Fecha de caducidad -->
-                    <td class="txt-principal" style="padding:16px 14px; font-weight:600; color:#2b3044; white-space:nowrap;">{{ d.caducidad }}</td>
+                    <td class="txt-principal" style="padding: 16px 14px; font-weight: 600; color: #2b3044; white-space: nowrap;">{{ d.caducidad }}</td>
 
                     <!-- Apartado de Evidencia Fotográfica que se abre en el centro de la pantalla al dar clic -->
-                    <td style="padding:16px 14px;">
+                    <td style="padding: 16px 14px;">
                         {% if d.evidencia_imagen %}
-                            <label for="modal-hist-evidencia-{{ d.raw_id }}" class="pildora-historial" style="background:#eff2fe; color:#4338ca; padding:6px 14px; border-radius:999px; font:700 0.76rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
+                            <label for="modal-hist-evidencia-{{ d.raw_id }}" class="pildora-historial" style="background: #eff2fe; color: #4338ca; padding: 6px 14px; border-radius: 999px; font: 700 0.76rem 'Plus Jakarta Sans', sans-serif; cursor: pointer;">
                                 Ver Evidencia
                             </label>
                             <input type="checkbox" id="modal-hist-evidencia-{{ d.raw_id }}" class="modal-toggle">
                             <div class="modal-overlay">
-                                <div class="caja-blanca" style="background:#ffffff; width:100%; max-width:520px; border-radius:20px; padding:26px; box-shadow:0 18px 40px rgba(15,17,26,0.35); box-sizing:border-box; text-align:center;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                                        <h3 class="txt-principal" style="margin:0; font-size:1.08rem; font-weight:800; color:#2b3044;">Evidencia Fotográfica - #{{ d.id }} {{ d.alimento }}</h3>
-                                        <label for="modal-hist-evidencia-{{ d.raw_id }}" class="txt-secundario" style="cursor:pointer; font-weight:800; font-size:1.1rem; color:#6b7084; padding:4px 8px;">✕</label>
+                                <div class="caja-blanca" style="background: #ffffff; width: 100%; max-width: 520px; border-radius: 20px; padding: 26px; box-shadow: 0 18px 40px rgba(15,17,26,0.35); box-sizing: border-box; text-align: center;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                                        <h3 class="txt-principal" style="margin: 0; font-size: 1.08rem; font-weight: 800; color: #2b3044;">Evidencia Fotográfica - #{{ d.id }} {{ d.alimento }}</h3>
+                                        <label for="modal-hist-evidencia-{{ d.raw_id }}" class="txt-secundario" style="cursor: pointer; font-weight: 800; font-size: 1.1rem; color: #6b7084; padding: 4px 8px;">✕</label>
                                     </div>
-                                    <div style="background:#f4f6fb; border-radius:14px; padding:12px; margin-bottom:18px;">
-                                        <img src="{{ d.evidencia_imagen }}" alt="Evidencia de {{ d.alimento }}" style="max-width:100%; max-height:360px; border-radius:10px; object-fit:contain; display:block; margin:0 auto;">
+                                    <div style="background: #f4f6fb; border-radius: 14px; padding: 12px; margin-bottom: 18px;">
+                                        <img src="{{ d.evidencia_imagen }}" alt="Evidencia de {{ d.alimento }}" style="max-width: 100%; max-height: 360px; border-radius: 10px; object-fit: contain; display: block; margin: 0 auto;">
                                     </div>
-                                    <label for="modal-hist-evidencia-{{ d.raw_id }}" style="display:inline-block; padding:10px 24px; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
+                                    <label for="modal-hist-evidencia-{{ d.raw_id }}" style="display: inline-block; padding: 10px 24px; border-radius: 10px; background: #7287fe; color: #ffffff; font: 700 0.82rem 'Plus Jakarta Sans', sans-serif; cursor: pointer;">
                                         Cerrar Evidencia
                                     </label>
                                 </div>
                             </div>
                         {% else %}
-                            <span class="txt-secundario" style="font-size:0.76rem; color:#94a3b8; font-weight:600; white-space:nowrap;">Sin foto</span>
+                            <span class="txt-secundario" style="font-size: 0.76rem; color: #94a3b8; font-weight: 600; white-space: nowrap;">Sin foto</span>
                         {% endif %}
                     </td>
 
                     <!-- Apartado de Comentarios editable heredando el mismo modal de Consultar Donaciones -->
-                    <td style="padding:16px 14px;">
+                    <td style="padding: 16px 14px;">
                         {% include 'alertas/_modal_comentarios_donacion.html' with prefijo_modal='hist' clase_pildora='pildora-historial' accion_url='historialDonaciones' %}
                     </td>
 
                     <!-- Apartado de Estado interactivo heredando el modal de Consultar Donaciones + opción de Regresar -->
-                    <td style="padding:16px 14px;">
+                    <td style="padding: 16px 14px;">
                         {% include 'alertas/_modal_estado_donacion.html' with prefijo_modal='hist' clase_pildora='pildora-historial' accion_url='historialDonaciones' mostrar_regresar=True %}
                     </td>
                 </tr>
                 {% empty %}
                 <!-- Mensaje cuando esta cuenta de receptor aún no ha aceptado, rechazado ni reservado donaciones -->
                 <tr>
-                    <td colspan="10" class="txt-secundario" style="padding:24px; text-align:center; font-weight:600; color:#6b7084;">
+                    <td colspan="10" class="txt-secundario" style="padding: 24px; text-align: center; font-weight: 600; color: #6b7084;">
                         Aún no has aceptado, rechazado ni reservado donaciones con esta cuenta de receptor.
                     </td>
                 </tr>
@@ -163,8 +182,8 @@
     </div>
 
     <!-- SALTO DE PÁGINA CONTROLADO 100% CON PYTHON (DJANGO PAGINATOR) -->
-    <div class="linea-divisoria" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-top:22px; padding-top:18px; border-top:1px solid #edf0f7;">
-        <span class="txt-secundario" style="font-size:0.82rem; font-weight:600; color:#6b7084;">
+    <div class="linea-divisoria" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #edf0f7;">
+        <span class="txt-secundario" style="font-size: 0.82rem; font-weight: 600; color: #6b7084;">
             {% if total_registros > 0 %}
                 Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ total_registros }} donaciones (Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }})
             {% else %}
@@ -172,35 +191,35 @@
             {% endif %}
         </span>
 
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
             {% if page_obj.has_previous %}
-                <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ page_obj.previous_page_number }}" class="elem-gris" style="text-decoration:none; border:1px solid #e4e7f2; background:#f4f6fb; color:#2b3044; padding:8px 14px; border-radius:10px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif;">
+                <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ page_obj.previous_page_number }}" class="elem-gris" style="text-decoration: none; border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; padding: 8px 14px; border-radius: 10px; font: 700 0.8rem 'Plus Jakarta Sans', sans-serif;">
                     Anterior
                 </a>
             {% else %}
-                <span class="elem-gris" style="border:1px solid #e4e7f2; background:#f4f6fb; color:#2b3044; padding:8px 14px; border-radius:10px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif; opacity:0.5;">
+                <span class="elem-gris" style="border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; padding: 8px 14px; border-radius: 10px; font: 700 0.8rem 'Plus Jakarta Sans', sans-serif; opacity: 0.5;">
                     Anterior
                 </span>
             {% endif %}
 
             {% for num in page_obj.paginator.page_range %}
                 {% if num == page_obj.number %}
-                    <span style="display:grid; place-items:center; background:#7287fe; color:#ffffff; width:36px; height:36px; border-radius:10px; font:800 0.82rem 'Plus Jakarta Sans',sans-serif; box-shadow:0 6px 14px rgba(114,135,254,0.35);">
+                    <span style="display: grid; place-items: center; background: #7287fe; color: #ffffff; width: 36px; height: 36px; border-radius: 10px; font: 800 0.82rem 'Plus Jakarta Sans', sans-serif; box-shadow: 0 6px 14px rgba(114,135,254,0.35);">
                         {{ num }}
                     </span>
                 {% else %}
-                    <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ num }}" class="elem-gris" style="display:grid; place-items:center; text-decoration:none; border:1px solid #e4e7f2; background:#f4f6fb; color:#2b3044; width:36px; height:36px; border-radius:10px; font:700 0.82rem 'Plus Jakarta Sans',sans-serif;">
+                    <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ num }}" class="elem-gris" style="display: grid; place-items: center; text-decoration: none; border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; width: 36px; height: 36px; border-radius: 10px; font: 700 0.82rem 'Plus Jakarta Sans', sans-serif;">
                         {{ num }}
                     </a>
                 {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
-                <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ page_obj.next_page_number }}" class="elem-gris" style="text-decoration:none; border:1px solid #e4e7f2; background:#f4f6fb; color:#2b3044; padding:8px 14px; border-radius:10px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif;">
+                <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ page_obj.next_page_number }}" class="elem-gris" style="text-decoration: none; border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; padding: 8px 14px; border-radius: 10px; font: 700 0.8rem 'Plus Jakarta Sans', sans-serif;">
                     Siguiente
                 </a>
             {% else %}
-                <span class="elem-gris" style="border:1px solid #e4e7f2; background:#f4f6fb; color:#2b3044; padding:8px 14px; border-radius:10px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif; opacity:0.5;">
+                <span class="elem-gris" style="border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; padding: 8px 14px; border-radius: 10px; font: 700 0.8rem 'Plus Jakarta Sans', sans-serif; opacity: 0.5;">
                     Siguiente
                 </span>
             {% endif %}
