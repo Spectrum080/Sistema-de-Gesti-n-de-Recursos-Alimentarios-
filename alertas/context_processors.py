@@ -66,6 +66,8 @@ def notificaciones_globales(request):
             'total_no_leidas': 0,
             'cantidad_notis_pendientes': 0,
             'documentacion_readme_html': '',
+            'mostrar_menu_receptor': False,
+            'rol_etiqueta': 'Invitado',
         }
 
     # Si las alertas de caducidad están activas en sesión, sincroniza avisos de alto riesgo
@@ -94,10 +96,35 @@ def notificaciones_globales(request):
     # Calcula una sola vez la cantidad de notificaciones sin leer
     total = pendientes_qs.count()
 
+    # Determina en Python el rol activo para evitar condiciones largas en plantillas HTML
+    url_name = getattr(getattr(request, 'resolver_match', None), 'url_name', '') or ''
+    rol_param = request.GET.get('rol', '')
+    es_cuenta_receptor = hasattr(request.user, 'receptor')
+    es_cuenta_donante = hasattr(request.user, 'donante')
+    mostrar_menu_receptor = (
+        es_cuenta_receptor
+        or rol_param == 'receptor'
+        or url_name == 'dashboardReceptor'
+        or (
+            request.session.get('rol_activo') == 'receptor'
+            and not es_cuenta_donante
+            and rol_param != 'donante'
+            and url_name != 'dashboardDonante'
+        )
+    )
+    if es_cuenta_donante:
+        rol_etiqueta = 'Donante'
+    elif es_cuenta_receptor:
+        rol_etiqueta = 'Receptor'
+    else:
+        rol_etiqueta = 'Administrador'
+
     # Retorna las variables globales disponibles en cualquier plantilla del proyecto
     return {
         'notificaciones_pendientes': pendientes_qs,
         'total_no_leidas': total,
         'cantidad_notis_pendientes': total,
         'documentacion_readme_html': _obtener_documentacion_readme_html(),
+        'mostrar_menu_receptor': mostrar_menu_receptor,
+        'rol_etiqueta': rol_etiqueta,
     }

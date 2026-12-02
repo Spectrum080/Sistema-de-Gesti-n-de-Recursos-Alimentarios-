@@ -33,9 +33,7 @@
             <!-- Enlaces de navegación adaptados al rol activo -->
             {% block navegacion %}
             <nav class="sidebar-nav">
-                {% if es_receptor or request.GET.rol == 'receptor' or request.resolver_match.url_name ==
-                'dashboardReceptor' or request.user.receptor or request.session.rol_activo == 'receptor' and
-                request.GET.rol != 'donante' and request.resolver_match.url_name != 'dashboardDonante' %}
+                {% if mostrar_menu_receptor %}
                 <!-- NAVEGACIÓN DE RECEPTOR -->
                 <a href="{% url 'dashboardReceptor' %}" title="Resumen"
                     class="nav-link {% if request.resolver_match.url_name == 'dashboardReceptor' %}active activo{% endif %}">
@@ -248,11 +246,9 @@
                             <div class="linea-divisoria"
                                 style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px 10px; margin-bottom:6px; border-bottom:1px solid #eef0f6;">
                                 <div>
-                                    <div class="txt-principal" style="font-size:0.84rem; font-weight:800;">{{
-                                        request.user.username|default:"Usuario" }}</div>
+                                    <div class="txt-principal" style="font-size:0.84rem; font-weight:800;">{{ request.user.username|default:"Usuario" }}</div>
                                     <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">
-                                        {% if request.user.donante %}Donante{% elif request.user.receptor %}Receptor{%
-                                        else %}Administrador{% endif %}
+                                        {% if request.user.donante %}Donante{% elif request.user.receptor %}Receptor{% else %}Administrador{% endif %}
                                     </div>
                                 </div>
                                 <label for="toggle-perfil-menu" class="txt-secundario" title="Cerrar menú"
@@ -340,8 +336,7 @@
                             Exportar Informe
                         </label>
 
-                        {% if not request.user.receptor and request.session.rol_activo != 'receptor' and
-                        request.resolver_match.url_name != 'dashboardReceptor' %}
+                        {% if not mostrar_menu_receptor %}
                         <a href="{% url 'cargarDonaciones' %}"
                             style="background:#7367f0; border:none; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#ffffff; text-decoration:none; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(115,103,240,0.3);">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -431,8 +426,7 @@
                             <span class="txt-secundario"
                                 style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Donaciones</span>
                             <span id="metrica-total-donaciones" class="txt-principal"
-                                style="font-size:2rem; font-weight:800; color:#1e293b;">{{ total_donaciones|default:"0"
-                                }}</span>
+                                style="font-size:2rem; font-weight:800; color:#1e293b;">{{ total_donaciones|default:"0" }}</span>
                         </div>
                         <div
                             style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
@@ -452,8 +446,7 @@
                                 style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Peso
                                 Acumulado</span>
                             <span id="metrica-peso-total" class="txt-principal"
-                                style="font-size:2rem; font-weight:800; color:#1e293b;">{{ peso_total|default:"0 KG"
-                                }}</span>
+                                style="font-size:2rem; font-weight:800; color:#1e293b;">{{ peso_total|default:"0 KG" }}</span>
                         </div>
                         <div
                             style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
