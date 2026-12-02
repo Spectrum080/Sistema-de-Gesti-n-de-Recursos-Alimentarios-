@@ -1,626 +1,731 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es" class="{% if request.session.tamano_fuente == '108%' %}fuente-108{% elif request.session.tamano_fuente == '115%' %}fuente-115{% else %}fuente-100{% endif %}">
+<html lang="es"
+    class="{% if request.session.tamano_fuente == '108%' %}fuente-108{% elif request.session.tamano_fuente == '115%' %}fuente-115{% else %}fuente-100{% endif %}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Panel Principal - Hambre Cero{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        /* Escala global de fuente */
-        html.fuente-100 { font-size: 100% !important; }
-        html.fuente-108 { font-size: 108% !important; }
-        html.fuente-115 { font-size: 115% !important; }
-
-        /* Navegación del Sidebar */
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            padding: 14px 18px;
-            border-radius: 14px;
-            color: #6b7084;
-            font-weight: 600;
-            font-size: 0.88rem;
-        }
-        .nav-link.activo {
-            background: #7287fe !important;
-            color: #ffffff !important;
-            font-weight: 700 !important;
-            box-shadow: 0 8px 20px rgba(114,135,254,0.3);
-        }
-
-        /* Mini Ventana para Exportar Informe*/
-        .modal-toggle {
-            display: none;
-        }
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 17, 26, 0.55);
-            z-index: 999;
-            place-items: center;
-            padding: 20px;
-        }
-        .modal-toggle:checked ~ .modal-overlay {
-            display: grid;
-        }
-        .opcion-formato {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 18px;
-            border: 1.5px solid #e4e7f2;
-            border-radius: 14px;
-            cursor: pointer;
-            margin-bottom: 12px;
-        }
-        .opcion-formato:hover {
-            border-color: #7287fe;
-        }
-
-        /* Modo Oscuro */
-        body.modo-oscuro {
-            background-color: #0f111a !important;
-            color: #f4f6fb !important;
-        }
-        body.modo-oscuro header,
-        body.modo-oscuro aside,
-        body.modo-oscuro .caja-blanca {
-            background-color: #181b28 !important;
-            border-color: #2b3044 !important;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.35) !important;
-        }
-        body.modo-oscuro .txt-principal {
-            color: #ffffff !important;
-        }
-        body.modo-oscuro .txt-secundario,
-        body.modo-oscuro .nav-link:not(.activo) {
-            color: #9da4be !important;
-        }
-        body.modo-oscuro .elem-gris,
-        body.modo-oscuro .btn-exportar,
-        body.modo-oscuro .opcion-formato {
-            background-color: #232738 !important;
-            color: #ffffff !important;
-            border-color: #363c56 !important;
-        }
-        body.modo-oscuro .linea-divisoria {
-            border-color: #262b3d !important;
-        }
-
-        /* Accesibilidad: Alto Contraste */
-        body.alto-contraste header,
-        body.alto-contraste aside,
-        body.alto-contraste .caja-blanca,
-        body.alto-contraste .elem-gris,
-        body.alto-contraste .btn-exportar,
-        body.alto-contraste .opcion-formato,
-        body.alto-contraste table,
-        body.alto-contraste tr,
-        body.alto-contraste td,
-        body.alto-contraste th {
-            border: 2px solid #7287fe !important;
-        }
-
-        /* Checkbox oculto que controla la apertura/cierre de la cajita de la campanita */
-        .campanita-toggle {
-            display: none;
-        }
-
-        /* Cajita desplegable con información primordial */
-        .campanita-dropdown {
-            display: none;
-            position: absolute;
-            top: 50px;
-            right: 0;
-            width: 320px;
-            background: #ffffff;
-            border: 1px solid #e4e7f2;
-            border-radius: 16px;
-            box-shadow: 0 14px 34px rgba(15, 17, 26, 0.14);
-            padding: 14px;
-            z-index: 300;
-            box-sizing: border-box;
-        }
-
-        /* Muestra la cajita cuando el checkbox de la campanita está marcado */
-        .campanita-toggle:checked ~ .campanita-dropdown {
-            display: block;
-        }
-
-        /* Cada fila breve dentro de la cajita desplegable */
-        .campanita-item {
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: #f4f6fb;
-            margin-bottom: 8px;
-            border-left: 3px solid #7287fe;
-        }
-        /* Colores de borde según el nivel de alerta de la notificación */
-        .campanita-item.nivel-danger { border-left-color: #e5484d; }
-        .campanita-item.nivel-warning { border-left-color: #e67e22; }
-        .campanita-item.nivel-success { border-left-color: #12a559; }
-        .campanita-item.nivel-info { border-left-color: #7287fe; }
-
-        /* Soporte para Modo Oscuro en la cajita desplegable */
-        body.modo-oscuro .campanita-dropdown {
-            background-color: #181b28 !important;
-            border-color: #2b3044 !important;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45) !important;
-        }
-        body.modo-oscuro .campanita-item {
-            background-color: #232738 !important;
-        }
-
-        /* Soporte para Alto Contraste en la cajita desplegable */
-        body.alto-contraste .campanita-dropdown,
-        body.alto-contraste .campanita-item,
-        body.alto-contraste .perfil-dropdown {
-            border: 2px solid #7287fe !important;
-        }
-
-        /* Menú desplegable del usuario (arriba a la derecha, CSS puro sin JavaScript) */
-        /* Checkbox oculto que guarda si el menú del usuario está abierto o cerrado */
-        .perfil-toggle {
-            display: none;
-        }
-        /* Caja flotante posicionada justo debajo del botón de usuario */
-        .perfil-dropdown {
-            display: none;
-            position: absolute;
-            top: 56px;
-            right: 0;
-            width: 245px;
-            background: #ffffff;
-            border: 1px solid #e4e7f2;
-            border-radius: 16px;
-            box-shadow: 0 14px 34px rgba(15, 17, 26, 0.14);
-            padding: 12px;
-            z-index: 310;
-            box-sizing: border-box;
-        }
-        /* Muestra el menú desplegable cuando el checkbox está marcado */
-        .perfil-toggle:checked ~ .perfil-dropdown {
-            display: block;
-        }
-        /* Estilo común para cada opción dentro de la mini ventanita del usuario */
-        .perfil-menu-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 10px 12px;
-            border-radius: 11px;
-            text-decoration: none;
-            color: #2b3044;
-            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-            font-size: 0.84rem;
-            font-weight: 600;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            text-align: left;
-        }
-        /* Efecto visual al pasar el cursor sobre cualquier opción del menú */
-        .perfil-menu-item:hover {
-            background: #f4f6fb;
-            color: #7287fe;
-        }
-        /* Tono rojo distintivo para la opción de Cerrar Sesión */
-        .perfil-menu-item.logout-item {
-            color: #e5484d;
-        }
-        /* Resalte rojo suave al pasar el cursor sobre Cerrar Sesión */
-        .perfil-menu-item.logout-item:hover {
-            background: #fde8e8;
-            color: #c81e1e;
-        }
-        /* Adaptación de la caja del menú desplegable para Modo Oscuro */
-        body.modo-oscuro .perfil-dropdown {
-            background-color: #181b28 !important;
-            border-color: #2b3044 !important;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45) !important;
-        }
-        /* Color de texto claro para las opciones del menú en Modo Oscuro */
-        body.modo-oscuro .perfil-menu-item {
-            color: #f4f6fb !important;
-        }
-        /* Color de fondo y texto al pasar el cursor en Modo Oscuro */
-        body.modo-oscuro .perfil-menu-item:hover {
-            background-color: #232738 !important;
-            color: #8aa0ff !important;
-        }
-        /* Color rojo legible para Cerrar Sesión en Modo Oscuro */
-        body.modo-oscuro .perfil-menu-item.logout-item {
-            color: #f87171 !important;
-        }
-        /* Fondo translúcido rojo al pasar el cursor sobre Cerrar Sesión en Modo Oscuro */
-        body.modo-oscuro .perfil-menu-item.logout-item:hover {
-            background-color: rgba(239, 68, 68, 0.16) !important;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}">
 </head>
-<body class="{% if request.session.tema_oscuro %}modo-oscuro {% endif %}{% if request.session.alto_contraste %}alto-contraste{% endif %}" style="margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background-color:#f4f6fb; color:#2b3044;">
 
-    <!-- Navegacion superior -->
-    <header style="width:100%; height:75px; background:#ffffff; box-sizing:border-box; padding:0 36px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 20px rgba(60,70,120,0.06); position:sticky; top:0; z-index:100;">
-        <div style="display:flex; align-items:center; gap:8px;">
-            <a href="{% url 'dashboard' %}" class="elem-gris" style="border:none; background:#f4f6fb; border-radius:12px; padding:10px 18px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#7287fe; cursor:pointer; display:flex; align-items:center; gap:8px; text-decoration:none;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                Menú Principal
+<body
+    class="{% if request.session.tema_oscuro %}modo-oscuro {% endif %}{% if request.session.alto_contraste %}alto-contraste{% endif %}">
+
+    <!-- Checkbox oculto en HTML/CSS puro para contraer o expandir el sidebar sin JavaScript -->
+    <input type="checkbox" id="sidebar-collapse-toggle" class="sidebar-collapse-toggle">
+
+    <div class="app-shell">
+        <!-- =================================================================
+             1. SIDEBAR IZQUIERDO (Branding fijo + Navegación por rol + Footer)
+             ================================================================= -->
+        <aside id="app-sidebar" class="sidebar" aria-label="Menú lateral de navegación">
+
+            <!-- Cabecera de marca fija (isotipo oficial transparente + texto limpio) -->
+            <a href="{% url 'dashboard' %}" class="sidebar-brand" title="Hambre Cero - Inicio">
+                <img src="{% static 'users/img/logo_hambre_cero.png' %}" alt="Isotipo Hambre Cero" class="brand-icon">
+                <span class="brand-text">Hambre Cero</span>
             </a>
 
-            <div class="linea-divisoria" style="border-radius:12px; overflow:hidden; border:1px solid #e4e7f2; display:flex; align-items:center;">
-                <img src="{% static 'users/img/logo.jpg' %}" alt="Logo" style="height:38px; width:auto; display:block;">
-            </div>
-        </div>
+            <!-- Enlaces de navegación adaptados al rol activo -->
+            {% block navegacion %}
+            <nav class="sidebar-nav">
+                {% if es_receptor or request.GET.rol == 'receptor' or request.resolver_match.url_name ==
+                'dashboardReceptor' or request.user.receptor or request.session.rol_activo == 'receptor' and
+                request.GET.rol != 'donante' and request.resolver_match.url_name != 'dashboardDonante' %}
+                <!-- NAVEGACIÓN DE RECEPTOR -->
+                <a href="{% url 'dashboardReceptor' %}" title="Resumen"
+                    class="nav-link {% if request.resolver_match.url_name == 'dashboardReceptor' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    </svg>
+                    <span class="nav-text">Resumen</span>
+                </a>
 
-        <div class="elem-gris" style="background:#f4f6fb; border-radius:999px; padding:10px 24px; font-size:0.85rem; font-weight:600; color:#6b7084; display:flex; align-items:center; gap:10px; min-width:320px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <span>Buscar donaciones o recursos...</span>
-        </div>
+                <a href="{% url 'consultarDonaciones' %}?rol=receptor" title="Aceptar Donaciones"
+                    class="nav-link {% if request.resolver_match.url_name == 'consultarDonaciones' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span class="nav-text">Aceptar Donaciones</span>
+                </a>
 
-        <!-- ACCIONES SUPERIORES DERECHA: Campanita + Menú desplegable del usuario -->
-        <div style="display:flex; align-items:center; gap:14px;">
-            <!-- CONTENEDOR PRINCIPAL: agrupa la campanita y su cajita desplegable -->
-            <div style="position:relative;">
-                <!-- Checkbox oculto: al marcar/desmarcar con el label, CSS muestra u oculta la cajita -->
-                <input type="checkbox" id="toggle-campanita" class="campanita-toggle">
+                <a href="{% url 'historialDonaciones' %}?rol=receptor" title="Historial de Donaciones"
+                    class="nav-link {% if request.resolver_match.url_name == 'historialDonaciones' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15.5 14"></polyline>
+                    </svg>
+                    <span class="nav-text">Historial de Donaciones</span>
+                </a>
 
-                <!-- Botón de la campanita: 'for="toggle-campanita"' vincula el clic con el checkbox -->
-                <label for="toggle-campanita" class="elem-gris" title="Notificaciones" style="position:relative; cursor:pointer; width:40px; height:40px; border-radius:12px; background:#f4f6fb; display:grid; place-items:center;">
-                    <!-- Ícono SVG de campana -->
-                    <svg class="txt-principal" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <a href="{% url 'dashboard_kpis_receptor' %}?rol=receptor" title="Ver KPIs de Recepción"
+                    class="nav-link {% if request.resolver_match.url_name == 'dashboard_kpis_receptor' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span class="nav-text">Ver KPIs de Recepción</span>
+                </a>
+                {% else %}
+                <!-- NAVEGACIÓN DE DONANTE -->
+                <a href="{% url 'dashboardDonante' %}" title="Resumen"
+                    class="nav-link {% if request.resolver_match.url_name == 'dashboardDonante' or request.resolver_match.url_name == 'dashboard' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    </svg>
+                    <span class="nav-text">Resumen</span>
+                </a>
 
-                    <!-- Puntito rojo indicador SOLO cuando realmente existen notificaciones sin leer -->
-                    {% if cantidad_notis_pendientes|default:0 > 0 %}
-                    <div style="position:absolute; top:8px; right:8px; width:8px; height:8px; background:#e5484d; border-radius:50%; border:2px solid #fff;"></div>
-                    {% endif %}
+                <a href="{% url 'consultarDonaciones' %}?rol=donante" title="Mis Donaciones"
+                    class="nav-link {% if request.resolver_match.url_name == 'consultarDonaciones' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span class="nav-text">Mis Donaciones</span>
+                </a>
+
+                <a href="{% url 'cargarDonaciones' %}?rol=donante" title="Nueva Donación"
+                    class="nav-link {% if request.resolver_match.url_name == 'cargarDonaciones' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <span class="nav-text">Nueva Donación</span>
+                </a>
+
+                <a href="{% url 'dashboard_kpis_donante' %}?rol=donante" title="Ver KPIs de Donaciones"
+                    class="nav-link {% if request.resolver_match.url_name == 'dashboard_kpis_donante' %}active activo{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span class="nav-text">Ver KPIs de Donaciones</span>
+                </a>
+                {% endif %}
+            </nav>
+            {% endblock %}
+
+            <!-- Pie del Sidebar: Documentación funcional (README.md) + Créditos del equipo -->
+            <div class="sidebar-footer">
+                <label for="modal-documentacion" class="sidebar-doc-btn" title="Ver documentación del sistema (README)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                    <span class="nav-text">Documentación</span>
                 </label>
 
-                <!-- CAJITA DESPLEGABLE: solo muestra información primordial y el acceso a la tabla -->
-                <div class="campanita-dropdown">
-                    <!-- Encabezado de la cajita con título y botón '✕' para cerrarla -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #e4e7f2;">
-                        <span class="txt-principal" style="font-size:0.85rem; font-weight:800;">Notificaciones</span>
-                        <label for="toggle-campanita" class="txt-secundario" title="Cerrar" style="cursor:pointer; font-size:0.8rem; font-weight:700;">✕</label>
-                    </div>
-
-                    <!-- Lista breve de notificaciones (máximo 4, mostrando alerta de alto riesgo si aplica) -->
-                    {% if notificaciones_pendientes %}
-                        {% for noti in notificaciones_pendientes|slice:":4" %}
-                        <div class="campanita-item nivel-{{ noti.level|default:'info' }}">
-                            <!-- Título corto de la notificación -->
-                            <div class="txt-principal" style="font-size:0.8rem; font-weight:700; margin-bottom:2px;">
-                                {{ noti.titulo }}
-                            </div>
-                            <!-- Rol destino capitalizado y hora en que se generó la notificación -->
-                            <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">
-                                {{ noti.rol_destino|capfirst }} · {{ noti.created_at|date:"H:i" }}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <!-- Mensaje cuando no hay notificaciones pendientes -->
-                        <div class="campanita-item">
-                            <div class="txt-secundario" style="font-size:0.78rem; font-weight:600;">
-                                Sin notificaciones nuevas por ahora.
-                            </div>
-                        </div>
-                    {% endif %}
-
-                    <!-- Botón/enlace para abrir la tabla completa con toda la información -->
-                    <a href="{% url 'mis_notificaciones' %}" style="display:block; text-align:center; margin-top:10px; padding:9px 12px; border-radius:10px; background:#7287fe; color:#ffffff; text-decoration:none; font-size:0.78rem; font-weight:700;">
-                        Ver tabla completa
-                    </a>
-                </div>
-            </div>
-
-            <!-- MENÚ DESPLEGABLE DE PERFIL (Mi Perfil, Configuración, Soporte Técnico, Cerrar Sesión) -->
-            <div style="position:relative;">
-                <!-- Checkbox invisible que abre o cierra la mini ventanita al dar clic en el usuario -->
-                <input type="checkbox" id="toggle-perfil-menu" class="perfil-toggle">
-
-                <!-- Botón con la inicial y el nombre del usuario autenticado -->
-                <label for="toggle-perfil-menu" class="caja-blanca" title="Menú de cuenta" style="display:flex; align-items:center; gap:10px; background:#ffffff; border:1px solid #e4e7f2; border-radius:999px; padding:6px 14px 6px 6px; cursor:pointer; user-select:none;">
-                    <!-- Círculo con la primera letra del nombre de usuario en mayúscula -->
-                    <div style="width:34px; height:34px; border-radius:50%; background:linear-gradient(160deg,#8aa0ff 0%,#7287fe 100%); display:grid; place-items:center; color:#fff; font-weight:800; font-size:0.85rem;">
-                        {{ request.user.username|default:"C"|slice:":1"|upper }}
-                    </div>
-                    <!-- Nombre de usuario visible junto al avatar -->
-                    <span class="txt-principal" style="font-size:0.85rem; font-weight:700; color:#2b3044;">
-                        {{ request.user.username|default:"derpi" }}
-                    </span>
-                    <!-- Flechita que indica que el botón despliega un menú -->
-                    <svg class="txt-secundario" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <label for="modal-creditos" class="sidebar-doc-btn" title="Ver créditos e integrantes del equipo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span class="nav-text">Créditos</span>
                 </label>
+            </div>
+        </aside>
 
-                <!-- Mini ventanita desplegable justo debajo del nombre y avatar del usuario -->
-                <div class="perfil-dropdown">
-                    <!-- Cabecera interna con nombre, tipo de rol y botón '✕' para cerrar -->
-                    <div class="linea-divisoria" style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px 10px; margin-bottom:6px; border-bottom:1px solid #e4e7f2;">
-                        <div>
-                            <!-- Nombre de la cuenta en sesión -->
-                            <div class="txt-principal" style="font-size:0.84rem; font-weight:800;">{{ request.user.username|default:"Usuario" }}</div>
-                            <!-- Etiqueta del rol real de la cuenta -->
-                            <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">
-                                {% if request.user.donante %}Donante{% elif request.user.receptor %}Receptor{% else %}Administrador{% endif %}
-                            </div>
-                        </div>
-                        <!-- Botón para cerrar el menú desmarcando el checkbox -->
-                        <label for="toggle-perfil-menu" class="txt-secundario" title="Cerrar menú" style="cursor:pointer; font-size:0.82rem; font-weight:700; padding:2px 6px;">✕</label>
-                    </div>
+        <!-- =================================================================
+             2. ÁREA DE TRABAJO PRINCIPAL (Header + Contenido + Footer)
+             ================================================================= -->
+        <div class="main-workspace">
 
-                    <!-- Opción 1: Redirige a la vista de Mi Perfil para ver y editar datos -->
-                    <a href="{% url 'perfil' %}" class="perfil-menu-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        Mi Perfil
-                    </a>
-
-                    <!-- Opción 2: Redirige a la vista de Configuración del sistema -->
-                    <a href="{% url 'configuracion' %}" class="perfil-menu-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        Configuración
-                    </a>
-
-                    <!-- Opción 3: Abre el modal de Soporte Técnico activando el checkbox #modal-soporte -->
-                    <label for="modal-soporte" class="perfil-menu-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                        Soporte Técnico
+            <!-- ENCABEZADO SUPERIOR -->
+            <header class="topbar">
+                <!-- Izquierda: Botón minimalista de colapso (☰) en HTML/CSS puro -->
+                <div class="topbar-left">
+                    <label for="sidebar-collapse-toggle" id="sidebar-toggle" class="sidebar-toggle-btn"
+                        title="Contraer / Expandir menú" aria-label="Contraer o expandir menú lateral">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.3" stroke-linecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7"></line>
+                            <line x1="4" y1="12" x2="20" y2="12"></line>
+                            <line x1="4" y1="17" x2="20" y2="17"></line>
+                        </svg>
                     </label>
-
-                    <!-- Separador visual antes del botón de salida -->
-                    <div class="linea-divisoria" style="border-top:1px solid #e4e7f2; margin:6px 0;"></div>
-
-                    <!-- Opción 4: Formulario POST seguro para cerrar sesión en Django y redirigir al login -->
-                    <form method="post" action="{% url 'logout' %}" style="margin:0;">
-                        <!-- Token CSRF obligatorio para peticiones POST en Django -->
-                        {% csrf_token %}
-                        <!-- Botón que cierra la sesión del usuario actual -->
-                        <button type="submit" class="perfil-menu-item logout-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                            Cerrar Sesión
-                        </button>
-                    </form>
                 </div>
-            </div>
-        </div>
-    </header>
 
-    <!-- MODAL FUNCIONAL DE SOPORTE TÉCNICO (Heredado automáticamente en todas las vistas hijas) -->
-    <!-- Checkbox oculto que controla si la ventana modal de soporte se muestra o se oculta -->
+                <!-- Derecha: Campana de notificaciones + Píldora de usuario -->
+                <div class="topbar-actions">
+                    <!-- Campanita de notificaciones -->
+                    <div style="position:relative;">
+                        <input type="checkbox" id="toggle-campanita" class="campanita-toggle">
+
+                        <label for="toggle-campanita" class="icon-action-btn elem-gris" title="Notificaciones">
+                            <svg class="txt-principal" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            {% if cantidad_notis_pendientes|default:0 > 0 %}
+                            <span class="notif-dot"></span>
+                            {% endif %}
+                        </label>
+
+                        <div class="campanita-dropdown">
+                            <div class="linea-divisoria"
+                                style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #eef0f6;">
+                                <span class="txt-principal"
+                                    style="font-size:0.85rem; font-weight:800;">Notificaciones</span>
+                                <label for="toggle-campanita" class="txt-secundario" title="Cerrar"
+                                    style="cursor:pointer; font-size:0.8rem; font-weight:700;">✕</label>
+                            </div>
+
+                            {% if notificaciones_pendientes %}
+                            {% for noti in notificaciones_pendientes|slice:":4" %}
+                            <div class="campanita-item nivel-{{ noti.level|default:'info' }}">
+                                <div class="txt-principal"
+                                    style="font-size:0.8rem; font-weight:700; margin-bottom:2px;">
+                                    {{ noti.titulo }}
+                                </div>
+                                <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">
+                                    {{ noti.rol_destino|capfirst }} · {{ noti.created_at|date:"H:i" }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="campanita-item">
+                                <div class="txt-secundario" style="font-size:0.78rem; font-weight:600;">
+                                    Sin notificaciones nuevas por ahora.
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <a href="{% url 'mis_notificaciones' %}"
+                                style="display:block; text-align:center; margin-top:10px; padding:9px 12px; border-radius:10px; background:#7367f0; color:#ffffff; text-decoration:none; font-size:0.78rem; font-weight:700;">
+                                Ver tabla completa
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Menú desplegable de cuenta -->
+                    <div style="position:relative;">
+                        <input type="checkbox" id="toggle-perfil-menu" class="perfil-toggle">
+
+                        <label for="toggle-perfil-menu" class="profile-pill caja-blanca" title="Menú de cuenta">
+                            <div class="profile-avatar">
+                                {{ request.user.username|default:"C"|slice:":1"|upper }}
+                            </div>
+                            <span class="profile-name txt-principal">
+                                {{ request.user.username|default:"usuario" }}
+                            </span>
+                            <svg class="txt-secundario" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </label>
+
+                        <div class="perfil-dropdown">
+                            <div class="linea-divisoria"
+                                style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px 10px; margin-bottom:6px; border-bottom:1px solid #eef0f6;">
+                                <div>
+                                    <div class="txt-principal" style="font-size:0.84rem; font-weight:800;">{{
+                                        request.user.username|default:"Usuario" }}</div>
+                                    <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">
+                                        {% if request.user.donante %}Donante{% elif request.user.receptor %}Receptor{%
+                                        else %}Administrador{% endif %}
+                                    </div>
+                                </div>
+                                <label for="toggle-perfil-menu" class="txt-secundario" title="Cerrar menú"
+                                    style="cursor:pointer; font-size:0.82rem; font-weight:700; padding:2px 6px;">✕</label>
+                            </div>
+
+                            <a href="{% url 'perfil' %}" class="perfil-menu-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                Mi Perfil
+                            </a>
+
+                            <a href="{% url 'configuracion' %}" class="perfil-menu-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path
+                                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                    </path>
+                                </svg>
+                                Configuración
+                            </a>
+
+                            <label for="modal-soporte" class="perfil-menu-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                Soporte Técnico
+                            </label>
+
+                            <div class="linea-divisoria" style="border-top:1px solid #eef0f6; margin:6px 0;"></div>
+
+                            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit" class="perfil-menu-item logout-item">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                        <polyline points="16 17 21 12 16 7"></polyline>
+                                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                                    </svg>
+                                    Cerrar Sesión
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PANEL DE CONTENIDO PRINCIPAL -->
+            <main class="main-content">
+                {% block contenido %}
+
+                <div class="linea-divisoria"
+                    style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; padding-bottom:20px; border-bottom:1px solid #eef0f6;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:6px;">
+                            <h1 class="txt-principal"
+                                style="font-size:1.85rem; font-weight:800; margin:0; color:#1e293b;">Panel General de
+                                Donaciones</h1>
+                            <span
+                                style="background:#f4f5ff; color:#7367f0; font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:999px;">En
+                                Curso</span>
+                        </div>
+                        <p class="txt-secundario" style="font-size:0.88rem; color:#64748b; margin:0;">Supervisión de
+                            entregas de alimentos, inventario y caducidades en tiempo real.</p>
+                    </div>
+
+                    <!-- Botones Superiores -->
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <label for="modal-exportar" class="btn-exportar"
+                            style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#1e293b; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 2px 8px rgba(60,70,120,0.04);">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Exportar Informe
+                        </label>
+
+                        {% if not request.user.receptor and request.session.rol_activo != 'receptor' and
+                        request.resolver_match.url_name != 'dashboardReceptor' %}
+                        <a href="{% url 'cargarDonaciones' %}"
+                            style="background:#7367f0; border:none; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#ffffff; text-decoration:none; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(115,103,240,0.3);">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Nueva Donación
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- MINI VENTANA PARA EXPORTAR INFORME -->
+                <input type="checkbox" id="modal-exportar" class="modal-toggle">
+                <div class="modal-overlay">
+                    <div class="caja-blanca"
+                        style="background:#ffffff; width:100%; max-width:380px; border-radius:20px; padding:28px; box-shadow:0 18px 40px rgba(15,17,26,0.25);">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <h3 class="txt-principal"
+                                style="margin:0; font-size:1.15rem; font-weight:800; color:#1e293b;">Exportar Informe
+                            </h3>
+                            <label for="modal-exportar" class="txt-secundario"
+                                style="cursor:pointer; font-weight:800; font-size:1.1rem; color:#64748b;">✕</label>
+                        </div>
+                        <p class="txt-secundario" style="font-size:0.82rem; color:#64748b; margin:0 0 20px;">Selecciona
+                            el formato en el que deseas descargar el registro de donaciones:</p>
+
+                        <form method="GET" action="{% url 'exportarInforme' %}">
+                            <label class="opcion-formato">
+                                <div>
+                                    <span class="txt-principal"
+                                        style="display:block; font-weight:700; font-size:0.88rem; color:#1e293b;">Documento
+                                        PDF (.pdf)</span>
+                                    <span class="txt-secundario" style="font-size:0.75rem; color:#64748b;">Recibo /
+                                        Informe formal oficial de Hambre Cero</span>
+                                </div>
+                                <input type="radio" name="formato" value="pdf" checked
+                                    style="width:18px; height:18px; accent-color:#7367f0; cursor:pointer;">
+                            </label>
+
+                            <label class="opcion-formato">
+                                <div>
+                                    <span class="txt-principal"
+                                        style="display:block; font-weight:700; font-size:0.88rem; color:#1e293b;">Archivo
+                                        CSV (.csv)</span>
+                                    <span class="txt-secundario" style="font-size:0.75rem; color:#64748b;">Compatible
+                                        con Excel y Hojas de Cálculo</span>
+                                </div>
+                                <input type="radio" name="formato" value="csv"
+                                    style="width:18px; height:18px; accent-color:#3345af; cursor:pointer;">
+                            </label>
+
+                            <div style="margin-top:14px;">
+                                <label for="select-periodo-exportar" class="txt-principal"
+                                    style="display:block; font-weight:700; font-size:0.8rem; color:#1e293b; margin-bottom:6px;">
+                                    Periodo a exportar:
+                                </label>
+                                <select id="select-periodo-exportar" name="periodo" class="elem-gris txt-principal"
+                                    style="width:100%; background:#f8f9fc; border:1.5px solid #e2e8f0; border-radius:12px; padding:10px 14px; font:600 0.84rem 'Plus Jakarta Sans',sans-serif; color:#1e293b; cursor:pointer; outline:none;">
+                                    <option value="todas" selected>Todas las donaciones</option>
+                                    <option value="semana">Recientes (última semana · 7 días)</option>
+                                    <option value="dia">Últimas (último 1 día · 24 hrs)</option>
+                                </select>
+                            </div>
+
+                            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+                                <label for="modal-exportar" class="elem-gris"
+                                    style="padding:10px 18px; border-radius:10px; background:#f3f5f9; color:#475569; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                                    Cancelar
+                                </label>
+                                <button type="submit"
+                                    style="padding:10px 22px; border:none; border-radius:10px; background:#7367f0; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(115,103,240,0.35);">
+                                    Confirmar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TARJETAS DE MÉTRICAS -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px;">
+                    <div class="caja-blanca"
+                        style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
+                        <div>
+                            <span class="txt-secundario"
+                                style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Donaciones</span>
+                            <span id="metrica-total-donaciones" class="txt-principal"
+                                style="font-size:2rem; font-weight:800; color:#1e293b;">{{ total_donaciones|default:"0"
+                                }}</span>
+                        </div>
+                        <div
+                            style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2">
+                                <path
+                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="caja-blanca"
+                        style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
+                        <div>
+                            <span class="txt-secundario"
+                                style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Peso
+                                Acumulado</span>
+                            <span id="metrica-peso-total" class="txt-principal"
+                                style="font-size:2rem; font-weight:800; color:#1e293b;">{{ peso_total|default:"0 KG"
+                                }}</span>
+                        </div>
+                        <div
+                            style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="caja-blanca"
+                        style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
+                        <div>
+                            <span class="txt-secundario"
+                                style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Estatus</span>
+                            <span id="metrica-estatus"
+                                style="display:inline-block; font-size:0.9rem; font-weight:800; color:#12a559; background:#eaf8f0; padding:6px 14px; border-radius:999px;">
+                                {{ estatus|default:"ACTIVO" }}
+                            </span>
+                        </div>
+                        <div
+                            style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                {% endblock %}
+            </main>
+
+            <!-- PIE DE PÁGINA CENTRADO EN LA PARTE INFERIOR DEL DASHBOARD -->
+            <footer class="main-footer">
+                © 2026 Hambre Cero. Todos los derechos reservados.
+            </footer>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL GLOBAL: SOPORTE TÉCNICO (HTML/CSS PURO)
+         ===================================================================== -->
     <input type="checkbox" id="modal-soporte" class="modal-toggle">
-    <!-- Fondo semitransparente que centra la ventana modal en la pantalla -->
-    <div class="modal-overlay">
-        <!-- Tarjeta principal del modal con soporte para modo oscuro y alto contraste -->
-        <div class="caja-blanca" style="background:#ffffff; width:100%; max-width:400px; border-radius:20px; padding:28px; box-shadow:0 18px 40px rgba(15,17,26,0.25); box-sizing:border-box;">
-            <!-- Encabezado del modal con título y botón '✕' para cerrarlo -->
+    <div class="modal-overlay" id="overlay-soporte">
+        <label for="modal-soporte" class="modal-backdrop" aria-label="Cerrar soporte"></label>
+        <div class="caja-blanca"
+            style="background:#ffffff; width:100%; max-width:400px; border-radius:20px; padding:28px; box-shadow:0 18px 40px rgba(15,17,26,0.25);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 class="txt-principal" style="margin:0; font-size:1.15rem; font-weight:800; color:#2b3044;">Soporte Técnico</h3>
-                <label for="modal-soporte" class="txt-secundario" style="cursor:pointer; font-weight:800; font-size:1.1rem; color:#6b7084;">✕</label>
+                <h3 class="txt-principal" style="margin:0; font-size:1.15rem; font-weight:800; color:#1e293b;">Soporte
+                    Técnico</h3>
+                <label for="modal-soporte" class="txt-secundario"
+                    style="cursor:pointer; font-weight:800; font-size:1.1rem; color:#64748b;">✕</label>
             </div>
-            <!-- Texto breve de orientación para el usuario -->
-            <p class="txt-secundario" style="font-size:0.83rem; color:#6b7084; margin:0 0 18px; line-height:1.5;">
-                ¿Necesitas ayuda con tu cuenta o con el registro de donaciones? Comunícate con nuestro equipo de atención:
+            <p class="txt-secundario" style="font-size:0.83rem; color:#64748b; margin:0 0 18px; line-height:1.5;">
+                ¿Necesitas ayuda con tu cuenta o con el registro de donaciones? Comunícate con nuestro equipo de
+                atención:
             </p>
 
-            <!-- Tarjeta con correo ficticio de soporte técnico -->
-            <div class="elem-gris" style="background:#f4f6fb; border:1px solid #e4e7f2; border-radius:14px; padding:14px 16px; margin-bottom:12px;">
-                <span class="txt-secundario" style="display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Correo de Atención</span>
-                <a href="mailto:soporte@hambrecero.org" style="color:#7287fe; font-weight:700; font-size:0.9rem; text-decoration:none;">soporte@hambrecero.org</a>
+            <div class="elem-gris"
+                style="background:#f8f9fc; border:1px solid #eef0f6; border-radius:14px; padding:14px 16px; margin-bottom:12px;">
+                <span class="txt-secundario"
+                    style="display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Correo
+                    de Atención</span>
+                <a href="mailto:soporte@hambrecero.org"
+                    style="color:#7367f0; font-weight:700; font-size:0.9rem; text-decoration:none;">soporte@hambrecero.org</a>
             </div>
 
-            <!-- Tarjeta con teléfono ficticio de soporte técnico -->
-            <div class="elem-gris" style="background:#f4f6fb; border:1px solid #e4e7f2; border-radius:14px; padding:14px 16px; margin-bottom:12px;">
-                <span class="txt-secundario" style="display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Teléfono de Atención</span>
-                <a href="tel:+525548201930" class="txt-principal" style="font-weight:700; font-size:0.9rem; text-decoration:none;">+52 55 4820 1930</a>
+            <div class="elem-gris"
+                style="background:#f8f9fc; border:1px solid #eef0f6; border-radius:14px; padding:14px 16px; margin-bottom:12px;">
+                <span class="txt-secundario"
+                    style="display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Teléfono
+                    de Atención</span>
+                <a href="tel:+525548201930" class="txt-principal"
+                    style="font-weight:700; font-size:0.9rem; text-decoration:none;">+52 55 4820 1930</a>
             </div>
 
-            <!-- Horario de atención al usuario -->
-            <p class="txt-secundario" style="font-size:0.76rem; color:#6b7084; margin:0 0 20px;">
+            <p class="txt-secundario" style="font-size:0.76rem; color:#64748b; margin:0 0 20px;">
                 Horario de atención: Lunes a Viernes de 9:00 a 18:00 hrs.
             </p>
 
-            <!-- Botón de cierre del modal -->
             <div style="display:flex; justify-content:flex-end;">
-                <label for="modal-soporte" style="padding:10px 22px; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(114,135,254,0.35);">
+                <label for="modal-soporte"
+                    style="padding:10px 22px; border-radius:10px; background:#7367f0; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(115,103,240,0.35);">
                     Entendido
                 </label>
             </div>
         </div>
     </div>
 
-    <div style="width:100%; min-height:calc(100vh - 75px); display:flex;">
-
-        <!-- SIDEBAR IZQUIERDO: Adapta los enlaces automáticamente según el rol activo (Receptor o Donante) -->
-        <aside style="width:260px; box-sizing:border-box; padding:32px 20px; background:#ffffff; border-right:1px solid #e4e7f2; display:flex; flex-direction:column; justify-content:space-between; gap:20px;">
-            
-            {% block navegacion %}
-            <div style="display:flex; flex-direction:column; gap:8px;">
-                {% if es_receptor or request.GET.rol == 'receptor' or request.resolver_match.url_name == 'dashboardReceptor' or request.user.receptor or request.session.rol_activo == 'receptor' and request.GET.rol != 'donante' and request.resolver_match.url_name != 'dashboardDonante' %}
-                    <!-- BOTONES DE RECEPTOR -->
-                    <a href="{% url 'dashboardReceptor' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboardReceptor' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                        Resumen
-                    </a>
-
-                    <a href="{% url 'consultarDonaciones' %}?rol=receptor" class="nav-link {% if request.resolver_match.url_name == 'consultarDonaciones' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H4v12h8"></path><path d="M16 16l3 3 5-5"></path></svg>
-                        Aceptar Donaciones
-                    </a>
-
-                    <a href="{% url 'historialDonaciones' %}?rol=receptor" class="nav-link {% if request.resolver_match.url_name == 'historialDonaciones' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                        Historial de Donaciones
-                    </a>
-
-                    <a href="{% url 'dashboard_kpis_receptor' %}?rol=receptor" class="nav-link {% if request.resolver_match.url_name == 'dashboard_kpis_receptor' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
-                        Ver KPIs de Recepción
-                    </a>
-
-                    <a href="{% url 'dashboardReceptor' %}" class="nav-link">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        Puntuación de Donaciones
-                    </a>
-                {% else %}
-                    <!-- BOTONES DE DONANTE -->
-                    <a href="{% url 'dashboardDonante' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboardDonante' or request.resolver_match.url_name == 'dashboard' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                        Resumen
-                    </a>
-
-                    <a href="{% url 'consultarDonaciones' %}?rol=donante" class="nav-link {% if request.resolver_match.url_name == 'consultarDonaciones' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H4v12h8"></path><path d="M16 16l3 3 5-5"></path></svg>
-                        Mis Donaciones
-                    </a>
-
-                    <a href="{% url 'cargarDonaciones' %}?rol=donante" class="nav-link {% if request.resolver_match.url_name == 'cargarDonaciones' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                        Nueva Donación
-                    </a>
-
-                    <a href="{% url 'dashboard_kpis_donante' %}?rol=donante" class="nav-link {% if request.resolver_match.url_name == 'dashboard_kpis_donante' %}activo{% endif %}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
-                        Ver KPIs de Donaciones
-                    </a>
-                {% endif %}
-            </div>
-            {% endblock %}
-
-            <div class="linea-divisoria" style="display:flex; flex-direction:column; gap:8px; border-top:1px solid #f0f2f8; padding-top:20px;">
-                <a href="#" class="txt-secundario" style="display:flex; align-items:center; gap:12px; text-decoration:none; padding:10px 14px; border-radius:12px; color:#6b7084; font-weight:600; font-size:0.82rem;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                    Documentación
-                </a>
-            </div>
-        </aside>
-
-        <!-- PANEL DE CONTENIDO DINÁMICO -->
-        <main style="flex:1; box-sizing:border-box; padding:44px 50px; display:flex; flex-direction:column; gap:36px;">
-            {% block contenido %}
-
-            <div class="linea-divisoria" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; padding-bottom:20px; border-bottom:1px solid #e4e7f2;">
-                <div>
-                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:6px;">
-                        <h1 class="txt-principal" style="font-size:1.9rem; font-weight:800; margin:0; color:#2b3044;">Panel General de Donaciones</h1>
-                        <span style="background:#eff2fe; color:#7287fe; font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:999px;">En Curso</span>
+    <!-- =====================================================================
+         MODAL GLOBAL: DOCUMENTACIÓN (2 PESTAÑAS EN HTML/CSS PURO)
+         ===================================================================== -->
+    <input type="checkbox" id="modal-documentacion" class="modal-toggle">
+    <div class="modal-overlay" id="overlay-documentacion">
+        <label for="modal-documentacion" class="modal-backdrop" aria-label="Cerrar documentación"></label>
+        <div class="doc-modal-card caja-blanca" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+            <div class="doc-modal-header linea-divisoria">
+                <div class="doc-modal-title-group">
+                    <img src="{% static 'users/img/logo_hambre_cero.png' %}" alt="Hambre Cero"
+                        style="width:30px; height:30px; object-fit:contain;">
+                    <div>
+                        <h3 id="doc-modal-title" class="txt-principal"
+                            style="margin:0; font-size:1.05rem; font-weight:800;">Documentación — Hambre Cero</h3>
+                        <span class="txt-secundario" style="font-size:0.74rem; font-weight:600;">Manual de Usuario y
+                            Documentación Técnica del Repositorio</span>
                     </div>
-                    <p class="txt-secundario" style="font-size:0.88rem; color:#6b7084; margin:0;">Supervisión de entregas de alimentos, inventario y caducidades en tiempo real.</p>
+                </div>
+                <label for="modal-documentacion" class="txt-secundario" title="Cerrar documentación"
+                    style="cursor:pointer; font-weight:800; font-size:1.15rem; padding:4px 8px;">✕</label>
+            </div>
+
+            <!-- Selector de pestañas en HTML/CSS puro -->
+            <input type="radio" name="doc-tab" id="tab-doc-usuario" class="doc-tab-radio" checked>
+            <input type="radio" name="doc-tab" id="tab-doc-tecnica" class="doc-tab-radio">
+
+            <div class="doc-tabs-bar linea-divisoria">
+                <label for="tab-doc-usuario" class="doc-tab-label">Manual de Usuario</label>
+                <label for="tab-doc-tecnica" class="doc-tab-label">Documentación Técnica</label>
+            </div>
+
+            <div class="doc-modal-body">
+                <!-- PESTAÑA 1: MANUAL DE USUARIO (Guía operativa complementaria al resumen) -->
+                <div id="panel-doc-usuario" class="doc-tab-panel">
+                    <h1 style="margin-top:0;">Manual de Usuario Operativo</h1>
+                    <p>
+                        Consulta aquí cómo funcionan los estados, las reglas sanitarias, las alertas prioritarias, los
+                        comprobantes oficiales y la recuperación de errores en <strong>Hambre Cero</strong>.
+                    </p>
+
+                    <div class="user-guide-grid">
+                        <div class="user-guide-card elem-gris">
+                            <h4>Significado de los Estados y Corrección de Errores</h4>
+                            <ul>
+                                <li><strong>Recibido / Disponible:</strong> la entrega espera a que un centro de acopio
+                                    la atienda.</li>
+                                <li><strong>Reservado:</strong> un receptor apartó el alimento para coordinar su
+                                    recolección.</li>
+                                <li><strong>Aceptado / Entregada:</strong> entrega confirmada y contabilizada en los
+                                    reportes e indicadores.</li>
+                                <li><strong>¿Te equivocaste al aceptar o rechazar?</strong> Como receptor puedes abrir
+                                    el estado en <em>Historial de Donaciones</em> para corregirlo, editar comentarios o
+                                    <strong>Regresar</strong> la donación a pendientes.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="user-guide-card elem-gris">
+                            <h4>Reglas Sanitarias y Validaciones Automáticas</h4>
+                            <ul>
+                                <li><strong>Caducidad vigente:</strong> el sistema bloquea automáticamente alimentos con
+                                    fecha de caducidad pasada para proteger la salud alimentaria.</li>
+                                <li><strong>Horario coherente:</strong> si indicas horario de recolección, la hora
+                                    <em>Desde</em> siempre debe ser anterior a <em>Hasta</em>.
+                                </li>
+                                <li><strong>Datos de contacto limpios:</strong> el teléfono requiere entre 10 y 15
+                                    dígitos válidos y el correo se verifica para evitar errores de escritura en el
+                                    dominio.</li>
+                            </ul>
+                        </div>
+
+                        <div class="user-guide-card elem-gris">
+                            <h4>Alertas de Alto Riesgo y Notificaciones</h4>
+                            <ul>
+                                <li>El punto rojo en la <strong>campanita superior</strong> indica avisos sin leer
+                                    filtrados exclusivamente para tu rol.</li>
+                                <li>Las alertas con borde rojo (<strong>Alto Riesgo</strong>) se generan automáticamente
+                                    cuando un alimento vence en <strong>3 días o menos</strong> para priorizar su
+                                    entrega.</li>
+                                <li>Desde <em>Ver tabla completa</em> puedes marcar notificaciones individuales o todas
+                                    a la vez como leídas.</li>
+                            </ul>
+                        </div>
+
+                        <div class="user-guide-card elem-gris">
+                            <h4>Comprobantes PDF, KPIs y Accesibilidad</h4>
+                            <ul>
+                                <li><strong>Exportar Informe:</strong> elige entre <em>PDF oficial</em> (con marca de
+                                    agua, firma, sello y QR) o <em>CSV para Excel</em>, filtrando por 1 día, última
+                                    semana o historial completo.</li>
+                                <li><strong>Panel KPIs:</strong> analiza tendencias por categoría, volumen en KG,
+                                    urgencia por caducidad y cadena de frío.</li>
+                                <li><strong>Configuración:</strong> activa Modo Oscuro, Alto Contraste, tamaño de letra
+                                    o desactiva alertas de caducidad según tus preferencias.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Botones Superiores -->
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <!-- Botón que abre la mini ventana CSS -->
-                    <label for="modal-exportar" class="btn-exportar" style="background:#ffffff; border:1px solid #e4e7f2; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 2px 8px rgba(60,70,120,0.04);">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Exportar Informe
-                    </label>
-
-                    <!-- Oculta el botón Nueva Donación cuando el dashboard se hereda en modo Receptor -->
-                    {% if not request.user.receptor and request.session.rol_activo != 'receptor' and request.resolver_match.url_name != 'dashboardReceptor' %}
-                    <a href="{% url 'cargarDonaciones' %}" style="background:#7287fe; border:none; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#ffffff; text-decoration:none; display:flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(114,135,254,0.3);">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        Nueva Donación
-                    </a>
+                <!-- PESTAÑA 2: DOCUMENTACIÓN TÉCNICA -->
+                <div id="panel-doc-tecnica" class="doc-tab-panel">
+                    {% if documentacion_readme_html %}
+                    {{ documentacion_readme_html }}
+                    {% else %}
+                    <p>No se encontró contenido de documentación técnica disponible.</p>
                     {% endif %}
                 </div>
             </div>
 
-            <!-- MINI VENTANA PARA EXPORTAR INFORME -->
-            <input type="checkbox" id="modal-exportar" class="modal-toggle">
-            <div class="modal-overlay">
-                <div class="caja-blanca" style="background:#ffffff; width:100%; max-width:380px; border-radius:20px; padding:28px; box-shadow:0 18px 40px rgba(15,17,26,0.25); box-sizing:border-box;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <h3 class="txt-principal" style="margin:0; font-size:1.15rem; font-weight:800; color:#2b3044;">Exportar Informe</h3>
-                        <label for="modal-exportar" class="txt-secundario" style="cursor:pointer; font-weight:800; font-size:1.1rem; color:#6b7084;">✕</label>
-                    </div>
-                    <p class="txt-secundario" style="font-size:0.82rem; color:#6b7084; margin:0 0 20px;">Selecciona el formato en el que deseas descargar el registro de donaciones:</p>
-
-                    <form method="GET" action="{% url 'exportarInforme' %}">
-                        <!-- Selección de formato de descarga -->
-                        <label class="opcion-formato">
-                            <div>
-                                <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Documento PDF (.pdf)</span>
-                                <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Recibo / Informe formal oficial de Hambre Cero</span>
-                            </div>
-                            <input type="radio" name="formato" value="pdf" checked style="width:18px; height:18px; accent-color:#7287fe; cursor:pointer;">
-                        </label>
-
-                        <label class="opcion-formato">
-                            <div>
-                                <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Archivo CSV (.csv)</span>
-                                <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Compatible con Excel y Hojas de Cálculo</span>
-                            </div>
-                            <input type="radio" name="formato" value="csv" style="width:18px; height:18px; accent-color:#3345af; cursor:pointer;">
-                        </label>
-
-                        <!-- Selección de periodo de donaciones a incluir en el informe -->
-                        <div style="margin-top:14px;">
-                            <label for="select-periodo-exportar" class="txt-principal" style="display:block; font-weight:700; font-size:0.8rem; color:#2b3044; margin-bottom:6px;">
-                                Periodo a exportar:
-                            </label>
-                            <select id="select-periodo-exportar" name="periodo" class="elem-gris txt-principal" style="width:100%; background:#f4f6fb; border:1.5px solid #e4e7f2; border-radius:12px; padding:10px 14px; font:600 0.84rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; outline:none; box-sizing:border-box;">
-                                <option value="todas" selected>Todas las donaciones</option>
-                                <option value="semana">Recientes (última semana · 7 días)</option>
-                                <option value="dia">Últimas (último 1 día · 24 hrs)</option>
-                            </select>
-                        </div>
-
-                        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
-                            <label for="modal-exportar" class="elem-gris" style="padding:10px 18px; border-radius:10px; background:#f4f6fb; color:#6b7084; font-weight:700; font-size:0.82rem; cursor:pointer;">
-                                Cancelar
-                            </label>
-                            <button type="submit" style="padding:10px 22px; border:none; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(114,135,254,0.35);">
-                                Confirmar
-                            </button>
-                        </div>
-                    </form>
-                </div>
+            <div class="doc-modal-footer linea-divisoria">
+                <span class="txt-secundario" style="font-size:0.75rem;">© 2026 Hambre Cero · Documentación
+                    Oficial</span>
+                <label for="modal-documentacion" class="doc-close-btn">Cerrar</label>
             </div>
-
-            <!-- TARJETAS DE MÉTRICAS -->
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px;">
-                <div class="caja-blanca" style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.06); display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;">
-                    <div>
-                        <span class="txt-secundario" style="display:block; font-size:0.75rem; font-weight:700; color:#6b7084; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Donaciones</span>
-                        <span id="metrica-total-donaciones" class="txt-principal" style="font-size:2rem; font-weight:800; color:#2b3044;">{{ total_donaciones|default:"0" }}</span>
-                    </div>
-                    <div style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                    </div>
-                </div>
-
-                <div class="caja-blanca" style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.06); display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;">
-                    <div>
-                        <span class="txt-secundario" style="display:block; font-size:0.75rem; font-weight:700; color:#6b7084; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Peso Acumulado</span>
-                        <span id="metrica-peso-total" class="txt-principal" style="font-size:2rem; font-weight:800; color:#2b3044;">{{ peso_total|default:"0 KG" }}</span>
-                    </div>
-                    <div style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    </div>
-                </div>
-
-                <div class="caja-blanca" style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.06); display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;">
-                    <div>
-                        <span class="txt-secundario" style="display:block; font-size:0.75rem; font-weight:700; color:#6b7084; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Estatus</span>
-                        <span id="metrica-estatus" style="display:inline-block; font-size:0.95rem; font-weight:800; color:#12a559; background:#eaf8f0; padding:6px 14px; border-radius:999px;">
-                            {{ estatus|default:"ACTIVO" }}
-                        </span>
-                    </div>
-                    <div style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                    </div>
-                </div>
-            </div>
-
-            {% endblock %}
-        </main>
+        </div>
     </div>
 
+    <!-- =====================================================================
+         MODAL GLOBAL: CRÉDITOS E INTEGRANTES DEL EQUIPO (HTML/CSS PURO)
+         ===================================================================== -->
+    <input type="checkbox" id="modal-creditos" class="modal-toggle">
+    <div class="modal-overlay" id="overlay-creditos">
+        <label for="modal-creditos" class="modal-backdrop" aria-label="Cerrar créditos"></label>
+        <div class="credits-modal-card caja-blanca" role="dialog" aria-modal="true"
+            aria-labelledby="credits-modal-title">
+            <div class="doc-modal-header linea-divisoria">
+                <div class="doc-modal-title-group">
+                    <img src="{% static 'users/img/logo_hambre_cero.png' %}" alt="Hambre Cero"
+                        style="width:34px; height:34px; object-fit:contain;">
+                    <div>
+                        <h3 id="credits-modal-title" class="txt-principal"
+                            style="margin:0; font-size:1.08rem; font-weight:800;">Créditos del Proyecto</h3>
+                        <span class="txt-secundario" style="font-size:0.75rem; font-weight:600;">Hambre Cero · Proyecto
+                            Integrador POO (UVM Campus Reforma)</span>
+                    </div>
+                </div>
+                <label for="modal-creditos" class="txt-secundario" title="Cerrar créditos"
+                    style="cursor:pointer; font-weight:800; font-size:1.15rem; padding:4px 8px;">✕</label>
+            </div>
+
+            <div class="credits-modal-body">
+                <p class="txt-secundario" style="margin:0 0 16px; font-size:0.84rem; line-height:1.55;">
+                    Desarrollado con compromiso social por el equipo de Ingeniería en Sistemas Computacionales:
+                </p>
+
+                <div class="credits-grid">
+                    <div class="credit-member-card elem-gris">
+                        <span class="credit-avatar">SR</span>
+                        <span class="txt-principal credit-name">Santiago Antonio Rodriguez Chua</span>
+                    </div>
+                    <div class="credit-member-card elem-gris">
+                        <span class="credit-avatar">CG</span>
+                        <span class="txt-principal credit-name">Carlos Jose Gutierrez Cardenas</span>
+                    </div>
+                    <div class="credit-member-card elem-gris">
+                        <span class="credit-avatar">CH</span>
+                        <span class="txt-principal credit-name">Christian Arturo Hernandez Bustamante</span>
+                    </div>
+                    <div class="credit-member-card elem-gris">
+                        <span class="credit-avatar">MN</span>
+                        <span class="txt-principal credit-name">Maximiliano Nuñez Rojas</span>
+                    </div>
+                    <div class="credit-member-card elem-gris">
+                        <span class="credit-avatar">OV</span>
+                        <span class="txt-principal credit-name">Osvaldo Arath Vazquez Islas</span>
+                    </div>
+                    <div class="credit-member-card elem-gris">
+                        <span class="credit-avatar">SE</span>
+                        <span class="txt-principal credit-name">Seth Carlos Esparragoza Morales</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-modal-footer linea-divisoria">
+                <span class="txt-secundario" style="font-size:0.75rem;">© 2026 Hambre Cero · Todos los derechos
+                    reservados</span>
+                <label for="modal-creditos" class="doc-close-btn">Cerrar</label>
+            </div>
+        </div>
+    </div>
 </body>
+
 </html>

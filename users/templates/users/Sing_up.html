@@ -31,22 +31,16 @@
             <input type="email" name="email" value="{{ form_data.email|default:'' }}" required placeholder="correo@ejemplo.com" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
         </label>
 
-        <!-- Campo Password con botón Mostrar / Ocultar -->
+        <!-- Campo Password (sin JS) -->
         <label style="display:block; position:relative; background:#fff; border-radius:14px; padding:14px 20px; margin-bottom:18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
             <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px;">Contraseña</span>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <input id="signup-password" type="password" name="password" required minlength="6" placeholder="••••••••" style="flex:1; width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
-                <button type="button" aria-label="Mostrar u ocultar contraseña" onclick="var i=document.getElementById('signup-password'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Mostrar':'Ocultar';" style="border:none; background:#eff2fe; color:#7287fe; border-radius:8px; padding:5px 10px; font:700 0.72rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; flex-shrink:0;">Mostrar</button>
-            </div>
+            <input id="signup-password" type="password" name="password" required minlength="6" placeholder="••••••••" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
         </label>
 
-        <!-- Confirmar Password con botón Mostrar / Ocultar -->
+        <!-- Confirmar Password (sin JS) -->
         <label style="display:block; position:relative; background:#fff; border-radius:14px; padding:14px 20px; margin-bottom:18px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box;">
             <span style="display:block; font-size:0.72rem; color:#6b7084; margin-bottom:4px;">Confirmar contraseña</span>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <input id="signup-confirm" type="password" name="confirm_password" required minlength="6" placeholder="••••••••" style="flex:1; width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
-                <button type="button" aria-label="Mostrar u ocultar confirmación" onclick="var i=document.getElementById('signup-confirm'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Mostrar':'Ocultar';" style="border:none; background:#eff2fe; color:#7287fe; border-radius:8px; padding:5px 10px; font:700 0.72rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; flex-shrink:0;">Mostrar</button>
-            </div>
+            <input id="signup-confirm" type="password" name="confirm_password" required minlength="6" placeholder="••••••••" style="width:100%; border:none; outline:none; background:transparent; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; padding:0;">
         </label>
 
         <select id="UserTypes" name="UserTypes" required style="display:block; position:relative; background:#fff; border-radius:14px; padding:14px 20px; margin-bottom:22px; box-shadow:0 6px 20px rgba(60,70,120,0.08); box-sizing:border-box; width:100%; border:none; outline:none; font:600 0.88rem 'Plus Jakarta Sans',sans-serif; color:#2b3044;">

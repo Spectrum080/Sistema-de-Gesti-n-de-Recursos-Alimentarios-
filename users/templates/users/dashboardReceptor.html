@@ -28,12 +28,14 @@
             <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#4f5ce8; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(79,92,232,0.28);">
                 1
             </div>
-            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">👤</div>
-            <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
-                Tu Perfil
-            </h3>
+            <a href="{% url 'perfil' %}" class="step-link" title="Ir a Mi Perfil">
+                <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">👤</div>
+                <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
+                    Tu Perfil
+                </h3>
+            </a>
             <p class="txt-secundario" style="margin:0; font-size:0.8rem; line-height:1.55; color:#6b7084;">
-                Haz clic en <strong class="txt-principal" style="color:#2b3044;">tu nombre (arriba a la derecha)</strong> para completar tu perfil con los datos de tu organización, dirección y teléfono.
+                Haz clic en <strong class="txt-principal" style="color:#2b3044;">tu nombre (arriba a la derecha)</strong> o en este paso para completar tu perfil con los datos de tu organización, dirección y teléfono.
             </p>
         </div>
 
@@ -42,10 +44,12 @@
             <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#4f5ce8; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(79,92,232,0.28);">
                 2
             </div>
-            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">✨</div>
-            <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
-                Explora donaciones
-            </h3>
+            <a href="{% url 'consultarDonaciones' %}?rol=receptor" class="step-link" title="Ir a Aceptar Donaciones">
+                <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">✨</div>
+                <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
+                    Explora donaciones
+                </h3>
+            </a>
             <p class="txt-secundario" style="margin:0; font-size:0.8rem; line-height:1.55; color:#6b7084;">
                 Entra a la opción <strong class="txt-principal" style="color:#2b3044;">Aceptar Donaciones</strong> en tu menú izquierdo para ver los alimentos disponibles en tiempo real.
             </p>
@@ -56,10 +60,12 @@
             <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#4f5ce8; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(79,92,232,0.28);">
                 3
             </div>
-            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">🤝</div>
-            <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
-                Revisa y acepta
-            </h3>
+            <a href="{% url 'consultarDonaciones' %}?rol=receptor" class="step-link" title="Revisar y aceptar donaciones">
+                <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">🤝</div>
+                <h3 class="txt-principal" style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#2b3044;">
+                    Revisa y acepta
+                </h3>
+            </a>
             <p class="txt-secundario" style="margin:0; font-size:0.8rem; line-height:1.55; color:#6b7084;">
                 Verifica la cantidad, fecha de caducidad y modalidad de entrega, y confirma para <strong class="txt-principal" style="color:#2b3044;">aceptar la donación</strong>.
             </p>
@@ -70,12 +76,14 @@
             <div style="position:absolute; top:-17px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:#0f9d58; color:#ffffff; font-weight:800; font-size:0.92rem; display:grid; place-items:center; box-shadow:0 4px 10px rgba(15,157,88,0.28);">
                 4
             </div>
-            <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">✅</div>
-            <h3 style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#0b874b;">
-                ¡Todo listo!
-            </h3>
+            <a href="{% url 'historialDonaciones' %}?rol=receptor" class="step-link" title="Ir a Historial de Donaciones">
+                <div style="font-size:1.85rem; line-height:1; margin-bottom:12px;">✅</div>
+                <h3 style="margin:0 0 8px; font-size:0.98rem; font-weight:800; color:#0b874b;">
+                    ¡Todo listo!
+                </h3>
+            </a>
             <p style="margin:0; font-size:0.8rem; line-height:1.55; color:#4b5563;">
-                Consulta el seguimiento en <strong style="color:#1f2937;">Historial de Donaciones</strong> y califica al donante al recibir el alimento.
+                Consulta el seguimiento en <strong style="color:#1f2937;">Historial de Donaciones</strong> para gestionar tus entregas recibidas.
             </p>
         </div>
     </div>

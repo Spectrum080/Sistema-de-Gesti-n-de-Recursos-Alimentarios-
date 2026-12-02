@@ -1,7 +1,54 @@
+import os
+import re
+
+import markdown
+from django.conf import settings
+from django.utils.safestring import mark_safe
+
 # Importa el modelo Notificacion para consultar las alertas pendientes del usuario
 from alertas.models import Notificacion
 # Importa la función que genera alertas de alto riesgo por caducidad sin duplicarlas
 from alertas.utils.notificaciones import sincronizar_alertas_alto_riesgo
+
+# Caché ligero en memoria para el HTML del README (solo se regenera si cambia el archivo)
+_README_CACHE = {'mtime': None, 'html': ''}
+
+
+def _obtener_documentacion_readme_html():
+    """Lee README.md, lo convierte a HTML seguro y lo almacena en caché por fecha de modificación."""
+    ruta_readme = os.path.join(settings.BASE_DIR, 'README.md')
+    if not os.path.exists(ruta_readme):
+        return mark_safe('<p>No se encontró el archivo README.md en el proyecto.</p>')
+
+    try:
+        mtime = os.path.getmtime(ruta_readme)
+    except OSError:
+        mtime = None
+
+    if _README_CACHE['mtime'] == mtime and _README_CACHE['html']:
+        return _README_CACHE['html']
+
+    try:
+        with open(ruta_readme, 'r', encoding='utf-8') as f:
+            contenido_md = f.read()
+    except OSError:
+        return mark_safe('<p>No fue posible leer la documentación en este momento.</p>')
+
+    # Elimina bloques HTML crudos potencialmente inseguros (script/iframe) antes de renderizar
+    contenido_limpio = re.sub(
+        r'<(script|iframe|object|embed)\b[^>]*>.*?</\1>',
+        '',
+        contenido_md,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    html_renderizado = markdown.markdown(
+        contenido_limpio,
+        extensions=['tables', 'fenced_code', 'nl2br'],
+    )
+    html_seguro = mark_safe(html_renderizado)
+    _README_CACHE['mtime'] = mtime
+    _README_CACHE['html'] = html_seguro
+    return html_seguro
 
 
 def notificaciones_globales(request):
@@ -10,6 +57,7 @@ def notificaciones_globales(request):
     - notificaciones_pendientes: lista de notificaciones no leídas del usuario actual.
     - total_no_leidas: total numérico de notificaciones sin leer.
     - cantidad_notis_pendientes: alias usado por el indicador rojo de la campanita.
+    - documentacion_readme_html: contenido HTML actualizado de README.md para el modal de Documentación.
     """
     # Si el usuario no ha iniciado sesión, retorna valores vacíos seguros
     if not request.user.is_authenticated:
@@ -17,6 +65,7 @@ def notificaciones_globales(request):
             'notificaciones_pendientes': [],
             'total_no_leidas': 0,
             'cantidad_notis_pendientes': 0,
+            'documentacion_readme_html': '',
         }
 
     # Si las alertas de caducidad están activas en sesión, sincroniza avisos de alto riesgo
@@ -50,4 +99,5 @@ def notificaciones_globales(request):
         'notificaciones_pendientes': pendientes_qs,
         'total_no_leidas': total,
         'cantidad_notis_pendientes': total,
+        'documentacion_readme_html': _obtener_documentacion_readme_html(),
     }

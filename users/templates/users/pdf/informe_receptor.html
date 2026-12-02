@@ -99,23 +99,23 @@
     </thead>
     <tbody>
         {% if filas %}
-            {% for f in filas %}
-            <tr class="{% cycle '' 'row-alt' %}">
-                <td class="cell-folio">{{ f.folio }}</td>
-                <td>{{ f.fecha }}</td>
-                <td>{{ f.origen }}</td>
-                <td class="cell-strong">{{ f.alimento }}</td>
-                <td>{{ f.cantidad }}</td>
-                <td>{{ f.peso }}</td>
-                <td class="{{ f.badge_class }}">{{ f.estado }}</td>
-            </tr>
-            {% endfor %}
+        {% for f in filas %}
+        <tr class="{% cycle '' 'row-alt' %}">
+            <td class="cell-folio">{{ f.folio }}</td>
+            <td>{{ f.fecha }}</td>
+            <td>{{ f.origen }}</td>
+            <td class="cell-strong">{{ f.alimento }}</td>
+            <td>{{ f.cantidad }}</td>
+            <td>{{ f.peso }}</td>
+            <td class="{{ f.badge_class }}">{{ f.estado }}</td>
+        </tr>
+        {% endfor %}
         {% else %}
-            <tr>
-                <td colspan="7" class="empty-row">
-                    No se registran donaciones gestionadas por esta organización en el periodo seleccionado.
-                </td>
-            </tr>
+        <tr>
+            <td colspan="7" class="empty-row">
+                No se registran donaciones gestionadas por esta organización en el periodo seleccionado.
+            </td>
+        </tr>
         {% endif %}
     </tbody>
 </table>
@@ -169,7 +169,7 @@
             {% endif %}
             <div class="sig-line"></div>
             <div class="sig-title">FIRMA OFICIAL — HAMBRE CERO</div>
-            <div class="sig-name">Lic. Mariana Valdés Morales</div>
+            <div class="sig-name">Lic. Carlos Gutierrez</div>
             <div class="sig-role">Vo. Bo. Dirección de Acopio y Trazabilidad</div>
         </td>
     </tr>

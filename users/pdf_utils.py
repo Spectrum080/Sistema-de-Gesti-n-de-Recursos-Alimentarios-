@@ -96,17 +96,19 @@ def _dibujar_trazo_pluma(draw, segmentos, color, grosor=6):
 @lru_cache(maxsize=1)
 def _obtener_logo_data_uri():
     """Carga y optimiza el logotipo oficial de HAMBRE CERO como Data URI."""
-    ruta_logo = os.path.join(
-        settings.BASE_DIR, 'users', 'static', 'users', 'img', 'logo.jpg'
-    )
-    if os.path.exists(ruta_logo):
-        try:
-            with Image.open(ruta_logo) as img:
-                img_rgb = img.convert('RGB')
-                img_rgb.thumbnail((160, 160), Image.Resampling.LANCZOS)
-                return _imagen_a_data_uri(img_rgb, formato='JPEG')
-        except OSError:
-            pass
+    candidatas = [
+        (os.path.join(settings.BASE_DIR, 'users', 'static', 'users', 'img', 'logo_hambre_cero.png'), 'PNG'),
+        (os.path.join(settings.BASE_DIR, 'users', 'static', 'users', 'img', 'logo.jpg'), 'JPEG'),
+    ]
+    for ruta_logo, fmt in candidatas:
+        if os.path.exists(ruta_logo):
+            try:
+                with Image.open(ruta_logo) as img:
+                    img_conv = img.convert('RGBA') if fmt == 'PNG' else img.convert('RGB')
+                    img_conv.thumbnail((160, 160), Image.Resampling.LANCZOS)
+                    return _imagen_a_data_uri(img_conv, formato=fmt)
+            except OSError:
+                continue
 
     # Respaldo minimalista si no existe logo.jpg
     img = Image.new('RGB', (120, 120), (59, 73, 206))
