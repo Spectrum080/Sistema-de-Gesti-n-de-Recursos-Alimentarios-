@@ -28,7 +28,11 @@
     <!-- Muestra el aviso amarillo solo mientras el perfil siga incompleto o con datos inválidos -->
     {% if perfil_incompleto %}
         <div style="background:#fef4e6; color:#b45309; border:1px solid #fde68a; padding:12px 18px; border-radius:12px; font-weight:700; font-size:0.85rem; margin-bottom:20px;">
-            Para subir una donación, primero debes completar correctamente tu Nombre/Razón Social, Teléfono (10 a 15 dígitos) y Dirección.
+            {% if es_receptor or mostrar_menu_receptor or request.user.receptor %}
+                Para aceptar una donación, primero debes completar correctamente tu Nombre de la Organización, Teléfono (10 a 15 dígitos) y Dirección.
+            {% else %}
+                Para subir una donación, primero debes completar correctamente tu Nombre/Razón Social, Teléfono (10 a 15 dígitos) y Dirección.
+            {% endif %}
         </div>
     {% endif %}
 

@@ -6,14 +6,14 @@
     /* Paleta principal */
     --bg-app: #f8f9fc;
     --bg-surface: #ffffff;
-    --bg-subtle: #f4f5ff;
+    --bg-subtle: #eff2fe;
     --bg-hover: #f8fafc;
     --bg-search: #f3f5f9;
 
     /* Colores de marca y acento */
-    --primary: #7367f0;
-    --primary-hover: #5e50ee;
-    --primary-shadow: rgba(115, 103, 240, 0.28);
+    --primary: #7287fe;
+    --primary-hover: #5a6ded;
+    --primary-shadow: rgba(114, 135, 254, 0.3);
     --brand-emerald: #10b981;
 
     /* Tipografía y bordes */
@@ -319,7 +319,7 @@ body {
 }
 
 .sidebar-toggle-btn:hover {
-    background-color: #eae8ff;
+    background-color: #e2e8ff;
 }
 
 .sidebar-toggle-btn:active {
@@ -383,7 +383,7 @@ body {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(155deg, #8b80f9 0%, #7367f0 100%);
+    background: linear-gradient(155deg, #8aa0ff 0%, #7287fe 100%);
     display: grid;
     place-items: center;
     color: #ffffff;
@@ -838,7 +838,7 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: linear-gradient(145deg, #8b80f9 0%, #7367f0 100%);
+    background: linear-gradient(145deg, #8aa0ff 0%, #7287fe 100%);
     color: #ffffff;
     font-size: 0.78rem;
     font-weight: 800;
