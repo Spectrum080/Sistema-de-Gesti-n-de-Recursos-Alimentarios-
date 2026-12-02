@@ -9,7 +9,7 @@
     <title>{% block title %}Panel Principal - Hambre Cero{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}?v=20261201">
 </head>
 
 <body
@@ -219,7 +219,7 @@
                             {% endif %}
 
                             <a href="{% url 'mis_notificaciones' %}"
-                                style="display:block; text-align:center; margin-top:10px; padding:9px 12px; border-radius:10px; background:#7367f0; color:#ffffff; text-decoration:none; font-size:0.78rem; font-weight:700;">
+                                style="display:block; text-align:center; margin-top:10px; padding:9px 12px; border-radius:10px; background:#7287fe; color:#ffffff; text-decoration:none; font-size:0.78rem; font-weight:700;">
                                 Ver tabla completa
                             </a>
                         </div>
@@ -316,7 +316,7 @@
                                 style="font-size:1.85rem; font-weight:800; margin:0; color:#1e293b;">Panel General de
                                 Donaciones</h1>
                             <span
-                                style="background:#f4f5ff; color:#7367f0; font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:999px;">En
+                                style="background:#eff2fe; color:#7287fe; font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:999px;">En
                                 Curso</span>
                         </div>
                         <p class="txt-secundario" style="font-size:0.88rem; color:#64748b; margin:0;">Supervisión de
@@ -338,7 +338,7 @@
 
                         {% if not mostrar_menu_receptor %}
                         <a href="{% url 'cargarDonaciones' %}"
-                            style="background:#7367f0; border:none; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#ffffff; text-decoration:none; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(115,103,240,0.3);">
+                            style="background:#7287fe; border:none; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#ffffff; text-decoration:none; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(114,135,254,0.3);">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -376,7 +376,7 @@
                                         Informe formal oficial de Hambre Cero</span>
                                 </div>
                                 <input type="radio" name="formato" value="pdf" checked
-                                    style="width:18px; height:18px; accent-color:#7367f0; cursor:pointer;">
+                                    style="width:18px; height:18px; accent-color:#7287fe; cursor:pointer;">
                             </label>
 
                             <label class="opcion-formato">
@@ -410,7 +410,7 @@
                                     Cancelar
                                 </label>
                                 <button type="submit"
-                                    style="padding:10px 22px; border:none; border-radius:10px; background:#7367f0; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(115,103,240,0.35);">
+                                    style="padding:10px 22px; border:none; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(114,135,254,0.35);">
                                     Confirmar
                                 </button>
                             </div>
@@ -429,7 +429,7 @@
                                 style="font-size:2rem; font-weight:800; color:#1e293b;">{{ total_donaciones|default:"0" }}</span>
                         </div>
                         <div
-                            style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
+                            style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.2">
                                 <path
@@ -449,7 +449,7 @@
                                 style="font-size:2rem; font-weight:800; color:#1e293b;">{{ peso_total|default:"0 KG" }}</span>
                         </div>
                         <div
-                            style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
+                            style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.2">
                                 <circle cx="12" cy="12" r="10"></circle>
@@ -469,7 +469,7 @@
                             </span>
                         </div>
                         <div
-                            style="width:48px; height:48px; border-radius:14px; background:#f4f5ff; display:grid; place-items:center; color:#7367f0;">
+                            style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.2">
                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -514,7 +514,7 @@
                     style="display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Correo
                     de Atención</span>
                 <a href="mailto:soporte@hambrecero.org"
-                    style="color:#7367f0; font-weight:700; font-size:0.9rem; text-decoration:none;">soporte@hambrecero.org</a>
+                    style="color:#7287fe; font-weight:700; font-size:0.9rem; text-decoration:none;">soporte@hambrecero.org</a>
             </div>
 
             <div class="elem-gris"
@@ -532,7 +532,7 @@
 
             <div style="display:flex; justify-content:flex-end;">
                 <label for="modal-soporte"
-                    style="padding:10px 22px; border-radius:10px; background:#7367f0; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(115,103,240,0.35);">
+                    style="padding:10px 22px; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(114,135,254,0.35);">
                     Entendido
                 </label>
             </div>
