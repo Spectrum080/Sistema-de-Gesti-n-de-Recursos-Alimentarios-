@@ -31,6 +31,21 @@ from users.validators import (
 from users.views import perfil_completo
 
 
+# Función auxiliar para redirigir a 'perfil' si el usuario tiene perfil incompleto al intentar gestionar donaciones
+def _redirigir_si_perfil_incompleto(request, es_receptor=False):
+    if request.user.is_authenticated and not perfil_completo(request.user):
+        if es_receptor or hasattr(request.user, 'receptor'):
+            messages.warning(
+                request,
+                "Para completar tu cuenta de Receptor y gestionar donaciones, primero debes llenar correctamente tu Nombre de la Organización, Teléfono (10 a 15 dígitos) y Dirección.",
+            )
+        else:
+            messages.warning(
+                request,
+                "Para gestionar donaciones, primero debes completar correctamente tu Nombre/Razón Social, Teléfono (10 a 15 dígitos) y Dirección.",
+            )
+        return redirect('perfil')
+    return None
 
 
 # Función que determina y guarda en sesión si el usuario opera bajo el rol de Receptor o Donante
@@ -159,6 +174,11 @@ def detalle_donacion(request, donacion_id):
 
 # Función auxiliar compartida que procesa decisiones del Receptor tanto en Consulta como en Historial
 def _procesar_accion_receptor(request):
+    # Bloquea acciones de gestión si el perfil del usuario está incompleto
+    redir = _redirigir_si_perfil_incompleto(request, es_receptor=True)
+    if redir:
+        return redir
+
     # Obtiene el identificador de la donación a modificar, regresar o eliminar
     donacion_id = request.POST.get('donacion_id')
     # Obtiene la acción solicitada (Aceptado, Reservado, Rechazado, Regresar, GuardarFeedback o Eliminar)
@@ -199,6 +219,7 @@ def _procesar_accion_receptor(request):
                     nuevo_estado=accion,
                     comentario_feedback=comentario_feedback,
                 )
+    return None
 
 
 # Vista para consultar donaciones (Donante ve solo las suyas; Receptor ve todas las que están por atender)
@@ -206,6 +227,13 @@ def _procesar_accion_receptor(request):
 def consultarDonaciones(request):
     # Verifica si la vista se abre como Receptor o como Donante
     es_receptor = _es_rol_receptor(request)
+
+    # Si es receptor con perfil incompleto, lo manda a Mi Perfil antes de mostrar la tabla
+    if es_receptor:
+        redir = _redirigir_si_perfil_incompleto(request, es_receptor=True)
+        if redir:
+            return redir
+
     # Define la cadena del rol activo para mantenerla en los enlaces de paginación
     rol_actual = 'receptor' if es_receptor else 'donante'
     # Lee la categoría seleccionada en el filtro superior
@@ -215,7 +243,9 @@ def consultarDonaciones(request):
 
     # Procesa las acciones enviadas por método POST desde los formularios de la tabla
     if request.method == 'POST' and es_receptor:
-        _procesar_accion_receptor(request)
+        redir = _procesar_accion_receptor(request)
+        if redir:
+            return redir
         # Redirige a la misma página y categoría tras procesar la acción en Python
         return redirect(
             f"/alertas/consultarDonaciones/?rol={rol_actual}&categoria={categoria_actual}&page={pagina_actual}"
@@ -262,7 +292,9 @@ def historialDonaciones(request):
 
     # Permite al receptor corregir estado, editar comentarios o regresar la donación a Consultar Donaciones
     if request.method == 'POST' and es_receptor:
-        _procesar_accion_receptor(request)
+        redir = _procesar_accion_receptor(request)
+        if redir:
+            return redir
         return redirect(
             f"/alertas/historialDonaciones/?rol={rol_actual}&categoria={categoria_actual}&page={pagina_actual}"
         )

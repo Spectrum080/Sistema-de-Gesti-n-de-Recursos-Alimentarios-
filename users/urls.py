@@ -37,9 +37,9 @@ urlpatterns = [
          auth_views.PasswordResetCompleteView.as_view(template_name='users/reset_complete.html'), 
          name='password_reset_complete'),
 
+    #Rutas para KPIs de Donante y Receptor
     path('kpis/donante/', views.dashboard_kpis_donante, name='dashboard_kpis_donante'),
     path('api/kpis/donante/', views.api_kpis_donante, name='api_kpis_donante'),
-
     path('kpis/receptor/', views.dashboard_kpis_receptor, name='dashboard_kpis_receptor'),
     path('api/kpis/receptor/', views.api_kpis_receptor, name='api_kpis_receptor'),
 ]
