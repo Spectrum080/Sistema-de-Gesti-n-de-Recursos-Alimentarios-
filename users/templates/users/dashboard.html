@@ -458,10 +458,10 @@
 
                 <label class="opcion-formato">
                     <div>
-                        <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Archivo CSV (.csv)</span>
-                        <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Compatible con Excel y Hojas de Cálculo</span>
+                        <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Libro de Excel (.xlsx)</span>
+                        <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Formato oficial estructurado para gestión de base de datos</span>
                     </div>
-                    <input type="radio" name="formato" value="csv" style="width:18px; height:18px; accent-color:#3345af; cursor:pointer;">
+                    <input type="radio" name="formato" value="xlsx" style="width:18px; height:18px; accent-color:#3345af; cursor:pointer;">
                 </label>
 
                 <!-- Selección de periodo de donaciones a incluir en el informe -->
@@ -621,8 +621,31 @@
                                     a la vez como leídas.</li>
                             </ul>
                         </div>
+
+                        <div class="user-guide-card elem-gris">
+                            <h4>Comprobantes PDF, Excel, KPIs y Accesibilidad</h4>
+                            <ul>
+                                <li><strong>Exportar Informe:</strong> descarga <em>PDF oficial</em> (con marca de agua, firma, sello y QR) o <em>Libro de Excel (.xlsx)</em> listo para gestión de base de datos, filtrando por 1 día, semana o historial completo.</li>
+                                <li><strong>Panel KPIs:</strong> analiza tendencias por categoría, volumen en KG, urgencia por caducidad y cadena de frío.</li>
+                                <li><strong>Configuración:</strong> activa Modo Oscuro, Alto Contraste, tamaño de letra o desactiva alertas de caducidad según tus preferencias.</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
+
+                <!-- PESTAÑA 2: DOCUMENTACIÓN TÉCNICA (README.md) -->
+                <div id="panel-doc-tecnica" class="doc-tab-panel">
+                    {% if documentacion_readme_html %}
+                        {{ documentacion_readme_html }}
+                    {% else %}
+                        <p>No se encontró contenido de documentación técnica disponible.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="doc-modal-footer linea-divisoria">
+                <span class="txt-secundario" style="font-size:0.75rem;">© 2026 Hambre Cero · Documentación Oficial</span>
+                <label for="modal-documentacion" class="doc-close-btn">Cerrar</label>
             </div>
         </div>
     </div>

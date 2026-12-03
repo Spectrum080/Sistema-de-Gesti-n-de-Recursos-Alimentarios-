@@ -14,8 +14,9 @@ from django.utils import timezone
 # Modelos de usuarios
 from .models import Usuario, Donante, Receptor
 
-# Generadores de PDF
+# Generadores de PDF y Excel (.xlsx)
 from .pdf_utils import generar_pdf_donante, generar_pdf_receptor
+from .excel_utils import generar_excel_donante, generar_excel_receptor
 
 # Validadores
 from .validators import (
@@ -343,6 +344,25 @@ def exportar_informe(request):
             nombre_archivo = f"recibo_donacion_hambre_cero_{periodo}.pdf"
 
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}"'
+        return response
+
+    # Si el formato elegido es Excel (.xlsx), genera el libro formal de 3 hojas listo para BD
+    if formato in ('xlsx', 'excel'):
+        donaciones_opt = donaciones_qs.select_related(
+            'alimento', 'donante', 'usuario_donante', 'usuario_receptor'
+        )
+        if es_receptor:
+            xlsx_bytes = generar_excel_receptor(request.user, donaciones_opt, periodo=periodo)
+            nombre_archivo = f"base_datos_gestion_receptor_{periodo}.xlsx"
+        else:
+            xlsx_bytes = generar_excel_donante(request.user, donaciones_opt, periodo=periodo)
+            nombre_archivo = f"base_datos_donaciones_hambre_cero_{periodo}.xlsx"
+
+        response = HttpResponse(
+            xlsx_bytes,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
         response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}"'
         return response
 
