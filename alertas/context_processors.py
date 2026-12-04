@@ -101,17 +101,20 @@ def notificaciones_globales(request):
     rol_param = request.GET.get('rol', '')
     es_cuenta_receptor = hasattr(request.user, 'receptor')
     es_cuenta_donante = hasattr(request.user, 'donante')
-    mostrar_menu_receptor = (
-        es_cuenta_receptor
-        or rol_param == 'receptor'
-        or url_name == 'dashboardReceptor'
-        or (
-            request.session.get('rol_activo') == 'receptor'
-            and not es_cuenta_donante
-            and rol_param != 'donante'
-            and url_name != 'dashboardDonante'
+    if es_cuenta_receptor:
+        mostrar_menu_receptor = True
+    elif es_cuenta_donante:
+        mostrar_menu_receptor = False
+    else:
+        mostrar_menu_receptor = (
+            rol_param == 'receptor'
+            or url_name == 'dashboardReceptor'
+            or (
+                request.session.get('rol_activo') == 'receptor'
+                and rol_param != 'donante'
+                and url_name != 'dashboardDonante'
+            )
         )
-    )
     if es_cuenta_donante:
         rol_etiqueta = 'Donante'
     elif es_cuenta_receptor:

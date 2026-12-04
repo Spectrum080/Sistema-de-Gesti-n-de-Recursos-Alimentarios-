@@ -150,11 +150,11 @@
             <div class="sig-name">Lic. Carlos Gutierrez</div>
             <div class="sig-role">Dirección de Acopio y Gestión de Recursos Alimentarios</div>
         </td>
-        <td class="sig-cell" style="width: 24%;">
+        <td class="sig-cell" style="width: 26%;">
             {% if qr_data_uri %}
-            <img src="{{ qr_data_uri }}" class="qr-img" alt="Código QR de verificación" />
+            <a href="{{ url_descarga }}"><img src="{{ qr_data_uri }}" class="qr-img" alt="Código QR descarga PDF" /></a>
             {% endif %}
-            <div class="qr-caption">Verificación Digital<br>{{ folio }}</div>
+            <div class="qr-caption">Escanea para descargar PDF<br>{{ folio }}</div>
         </td>
     </tr>
 </table>

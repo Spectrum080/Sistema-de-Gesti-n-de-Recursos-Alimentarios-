@@ -100,7 +100,7 @@
                     <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Alerta de Caducidad Inmediata</span>
                     <span class="txt-secundario" style="font-size:0.76rem; color:#6b7084;">Avisar de alimentos que vencen hoy</span>
                 </div>
-                {% if request.session.notif_caducidad|default:True %}
+                {% if notif_caducidad %}
                 <input type="checkbox" name="notif_caducidad" checked style="width:20px; height:20px; accent-color:#7287fe; cursor:pointer;">
                 {% else %}
                 <input type="checkbox" name="notif_caducidad" style="width:20px; height:20px; accent-color:#7287fe; cursor:pointer;">

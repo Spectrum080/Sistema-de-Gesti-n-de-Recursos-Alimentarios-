@@ -876,6 +876,7 @@ body.modo-oscuro header,
 body.modo-oscuro aside,
 body.modo-oscuro .caja-blanca,
 body.modo-oscuro .doc-modal-card {
+    background: #181b28 !important;
     background-color: #181b28 !important;
     border-color: #2b3044 !important;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
@@ -899,6 +900,7 @@ body.modo-oscuro .opcion-formato,
 body.modo-oscuro .topbar-search,
 body.modo-oscuro .icon-action-btn,
 body.modo-oscuro .sidebar-toggle-btn {
+    background: #232738 !important;
     background-color: #232738 !important;
     color: #ffffff !important;
     border-color: #363c56 !important;
@@ -957,6 +959,68 @@ body.modo-oscuro .doc-modal-body code {
     background: #232738;
     color: #a5b4fc;
 }
+
+body.modo-oscuro select option {
+    background-color: #181b28 !important;
+    color: #f8fafc !important;
+}
+
+body.modo-oscuro .caja-declaracion {
+    background: #23221a !important;
+    border-color: #6b5b2a !important;
+    color: #e2e8f0 !important;
+}
+
+body.modo-oscuro .step-badge {
+    border-color: #181b28 !important;
+}
+
+/* Adaptación completa de paneles KPI (Donante y Receptor) a Modo Oscuro */
+body.modo-oscuro .hc-wrap {
+    color: #f8fafc !important;
+}
+
+body.modo-oscuro .hc-card {
+    background: #181b28 !important;
+    border: 1px solid #2b3044 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.modo-oscuro .hc-field,
+body.modo-oscuro .hc-btn-reset,
+body.modo-oscuro .hc-toggle,
+body.modo-oscuro .hc-nota {
+    background: #232738 !important;
+    border-color: #363c56 !important;
+    color: #f8fafc !important;
+}
+
+body.modo-oscuro .hc-field select,
+body.modo-oscuro .hc-kpi-val:not(.rojo),
+body.modo-oscuro .hc-chart-head h3,
+body.modo-oscuro .hc-urg-pill strong {
+    color: #ffffff !important;
+}
+
+body.modo-oscuro .hc-field-label,
+body.modo-oscuro .hc-kpi-label:not(.rojo),
+body.modo-oscuro .hc-chart-head p,
+body.modo-oscuro .hc-muestra small,
+body.modo-oscuro .hc-toggle-btn:not(.active),
+body.modo-oscuro .hc-vacio {
+    color: #9da4be !important;
+}
+
+body.modo-oscuro .hc-urg-0 { background: rgba(239, 68, 68, 0.14) !important; border-color: rgba(239, 68, 68, 0.35) !important; }
+body.modo-oscuro .hc-urg-1 { background: rgba(245, 158, 11, 0.14) !important; border-color: rgba(245, 158, 11, 0.35) !important; }
+body.modo-oscuro .hc-urg-2 { background: rgba(99, 102, 241, 0.16) !important; border-color: rgba(129, 140, 248, 0.35) !important; }
+body.modo-oscuro .hc-urg-3 { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(52, 211, 153, 0.35) !important; }
+
+body.modo-oscuro .hc-pill-indigo { background: rgba(99, 102, 241, 0.2) !important; border-color: rgba(129, 140, 248, 0.4) !important; color: #c7d2fe !important; }
+body.modo-oscuro .hc-pill-green  { background: rgba(16, 185, 129, 0.2) !important; color: #6ee7b7 !important; }
+body.modo-oscuro .hc-pill-red    { background: rgba(239, 68, 68, 0.2) !important; color: #fca5a5 !important; }
+body.modo-oscuro .hc-pill-sky    { background: rgba(14, 165, 233, 0.2) !important; color: #7dd3fc !important; }
+body.modo-oscuro .hc-pill-purple { background: rgba(139, 92, 246, 0.2) !important; color: #ddd6fe !important; }
 
 /* Alto contraste */
 body.alto-contraste header,

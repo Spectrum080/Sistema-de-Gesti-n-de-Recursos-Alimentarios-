@@ -127,6 +127,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
+# Tipo de llave primaria por defecto para evitar advertencia models.W042
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 # Email (usa consola en desarrollo; preparado para SMTP si se configuran variables de entorno)
 # https://docs.djangoproject.com/en/5.2/topics/email/
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

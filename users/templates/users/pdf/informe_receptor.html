@@ -153,14 +153,17 @@
             <div class="sig-name">{{ nombre_org }}</div>
             <div class="sig-role">Vo. Bo. Coordinación de Recepción y Entregas</div>
         </td>
-        <td class="sig-cell" style="width: 22%;">
+        <td class="sig-cell" style="width: 26%;">
             {% if seal_data_uri %}
-            <img src="{{ seal_data_uri }}" class="seal-img" alt="Sello Oficial Hambre Cero" />
+            <img src="{{ seal_data_uri }}" class="seal-img" style="width: 66px; height: 66px;"
+                alt="Sello Oficial Hambre Cero" />
             {% endif %}
             {% if qr_data_uri %}
             <div style="margin-top: 4px;">
-                <img src="{{ qr_data_uri }}" class="qr-img" style="width: 48px; height: 48px;" alt="QR" />
+                <a href="{{ url_descarga }}"><img src="{{ qr_data_uri }}" class="qr-img"
+                        style="width: 82px; height: 82px;" alt="QR descarga PDF" /></a>
             </div>
+            <div class="qr-caption">Escanea para descargar PDF</div>
             {% endif %}
         </td>
         <td class="sig-cell" style="width: 39%;">

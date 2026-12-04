@@ -122,11 +122,11 @@ def _obtener_logo_data_uri():
 def _obtener_ruta_marca_agua():
     """
     Genera y guarda en caché dentro del directorio static del proyecto una hoja
-    tamaño Carta con la marca de agua diagonal 'HAMBRE CERO' para @page.
+    tamaño Carta con la marca de agua diagonal 'HAMBRE CERO' en escala formal negro/gris.
     """
     carpeta_img = os.path.join(settings.BASE_DIR, 'users', 'static', 'users', 'img')
     os.makedirs(carpeta_img, exist_ok=True)
-    ruta_salida = os.path.join(carpeta_img, 'pdf_watermark_hambrecero.png')
+    ruta_salida = os.path.join(carpeta_img, 'pdf_watermark_hambrecero_bw.png')
     if os.path.exists(ruta_salida):
         return ruta_salida
 
@@ -134,15 +134,15 @@ def _obtener_ruta_marca_agua():
     base = Image.new('RGBA', (ancho, alto), (255, 255, 255, 255))
     draw_base = ImageDraw.Draw(base)
 
-    # Franja institucional delgada en el borde superior e inferior de cada hoja
-    draw_base.rectangle((0, 0, ancho, 14), fill=(74, 92, 232, 255))
-    draw_base.rectangle((0, 14, ancho, 19), fill=(165, 178, 255, 255))
-    draw_base.rectangle((0, alto - 10, ancho, alto), fill=(235, 239, 255, 255))
+    # Franja formal negro/gris en el borde superior e inferior de cada hoja
+    draw_base.rectangle((0, 0, ancho, 14), fill=(20, 20, 20, 255))
+    draw_base.rectangle((0, 14, ancho, 19), fill=(150, 150, 150, 255))
+    draw_base.rectangle((0, alto - 10, ancho, alto), fill=(232, 232, 232, 255))
 
-    # Acento geométrico muy sutil en la esquina superior derecha
+    # Acento geométrico muy sutil en gris neutro en la esquina superior derecha
     draw_base.polygon(
         [(ancho - 240, 14), (ancho, 14), (ancho, 160)],
-        fill=(241, 244, 255, 255),
+        fill=(244, 244, 244, 255),
     )
 
     # Capa transparente para marca de agua diagonal repetida con baja opacidad
@@ -150,7 +150,6 @@ def _obtener_ruta_marca_agua():
     fuente_grande = _cargar_fuente(112, negrita=True)
     fuente_sub = _cargar_fuente(28, negrita=True)
 
-    # Sello central principal de marca de agua
     bloque = Image.new('RGBA', (1100, 260), (255, 255, 255, 0))
     d_bloque = ImageDraw.Draw(bloque)
     texto_principal = 'HAMBRE CERO'
@@ -161,7 +160,7 @@ def _obtener_ruta_marca_agua():
     d_bloque.text(
         ((1100 - wp) // 2, 40),
         texto_principal,
-        fill=(74, 92, 232, 18),
+        fill=(30, 30, 30, 17),
         font=fuente_grande,
     )
 
@@ -170,17 +169,14 @@ def _obtener_ruta_marca_agua():
     d_bloque.text(
         ((1100 - ws) // 2, 172),
         texto_sec,
-        fill=(74, 92, 232, 16),
+        fill=(30, 30, 30, 15),
         font=fuente_sub,
     )
 
     rotado = bloque.rotate(33, expand=True, resample=Image.Resampling.BICUBIC)
     rx, ry = rotado.size
-
-    # Coloca la marca de agua principal centrada y dos marcas sutiles de equilibrio
     capa_wm.alpha_composite(rotado, ((ancho - rx) // 2, (alto - ry) // 2))
 
-    # Marca secundaria más pequeña arriba-izquierda y abajo-derecha
     mini = bloque.resize((660, 156), Image.Resampling.LANCZOS).rotate(
         33, expand=True, resample=Image.Resampling.BICUBIC
     )
@@ -197,21 +193,18 @@ def _obtener_ruta_marca_agua():
 def _generar_firma_data_uri(estilo='institucional'):
     """
     Genera una firma manuscrita imaginaria de alta nitidez (3x supersampling)
-    para la Dirección de HAMBRE CERO o para el Responsable Receptor.
+    en tinta negra/grafito formal para HAMBRE CERO o el Responsable Receptor.
     """
     w, h = 660, 210
     img = Image.new('RGBA', (w, h), (255, 255, 255, 0))
     draw = ImageDraw.Draw(img)
 
     if estilo == 'institucional':
-        # Firma fluida estilo caligráfico "M. Valdés" en tinta azul marino oficial
-        tinta = (27, 42, 98, 245)
+        tinta = (22, 22, 22, 245)
         trazos_principales = [
-            # Inicial 'M' estilizada
             [(58, 150), (78, 36), (112, 34), (116, 134)],
             [(116, 134), (124, 52), (160, 44), (168, 138)],
             [(168, 138), (186, 146), (206, 98), (222, 118)],
-            # Enlace "Valdés" con ascendente fluido
             [(222, 118), (242, 145), (264, 58), (288, 132)],
             [(288, 132), (308, 142), (326, 95), (344, 128)],
             [(344, 128), (366, 138), (392, 42), (402, 130)],
@@ -223,15 +216,12 @@ def _generar_firma_data_uri(estilo='institucional'):
             [(210, 182), (330, 170), (470, 172)],
         ]
         _dibujar_trazo_pluma(draw, trazos_principales, tinta, grosor=7)
-        _dibujar_trazo_pluma(draw, rubrica, (59, 73, 206, 210), grosor=4)
+        _dibujar_trazo_pluma(draw, rubrica, (70, 70, 70, 215), grosor=4)
     else:
-        # Firma distinta para el Responsable Receptor en tinta grafito-azul
-        tinta = (34, 43, 66, 240)
+        tinta = (42, 42, 42, 240)
         trazos_receptor = [
-            # Inicial 'R' / bucle superior
             [(76, 148), (94, 42), (168, 34), (144, 96)],
             [(144, 96), (110, 108), (162, 118), (192, 142)],
-            # Trazos cursivos continuos
             [(192, 142), (220, 96), (254, 94), (274, 132)],
             [(274, 132), (298, 144), (328, 72), (348, 132)],
             [(348, 132), (376, 142), (408, 92), (434, 128)],
@@ -241,7 +231,7 @@ def _generar_firma_data_uri(estilo='institucional'):
             [(115, 166), (290, 152), (460, 152), (570, 142)],
         ]
         _dibujar_trazo_pluma(draw, trazos_receptor, tinta, grosor=7)
-        _dibujar_trazo_pluma(draw, rubrica, (70, 82, 112, 200), grosor=4)
+        _dibujar_trazo_pluma(draw, rubrica, (90, 90, 90, 200), grosor=4)
 
     img_final = img.resize((220, 70), Image.Resampling.LANCZOS)
     return _imagen_a_data_uri(img_final, formato='PNG')
@@ -249,26 +239,24 @@ def _generar_firma_data_uri(estilo='institucional'):
 
 @lru_cache(maxsize=1)
 def _generar_sello_data_uri():
-    """Genera un sello circular oficial de validación de HAMBRE CERO."""
+    """Genera un sello circular oficial de validación de HAMBRE CERO en negro/gris formal."""
     s = 360
     img = Image.new('RGBA', (s, s), (255, 255, 255, 0))
     draw = ImageDraw.Draw(img)
-    azul = (59, 73, 206, 215)
-    azul_suave = (59, 73, 206, 135)
+    negro = (30, 30, 30, 220)
+    gris = (90, 90, 90, 165)
 
-    # Doble anillo institucional
-    draw.ellipse((14, 14, s - 14, s - 14), outline=azul, width=8)
-    draw.ellipse((32, 32, s - 32, s - 32), outline=azul_suave, width=3)
+    draw.ellipse((14, 14, s - 14, s - 14), outline=negro, width=8)
+    draw.ellipse((32, 32, s - 32, s - 32), outline=gris, width=3)
 
-    # Líneas horizontales internas
-    draw.line((54, 128, s - 54, 128), fill=azul_suave, width=3)
-    draw.line((54, 232, s - 54, 232), fill=azul_suave, width=3)
+    draw.line((54, 128, s - 54, 128), fill=gris, width=3)
+    draw.line((54, 232, s - 54, 232), fill=gris, width=3)
 
     f_top = _cargar_fuente(24, negrita=True)
     f_mid = _cargar_fuente(34, negrita=True)
     f_sub = _cargar_fuente(22, negrita=True)
 
-    def _centrar(y, txt, font, fill=azul):
+    def _centrar(y, txt, font, fill=negro):
         bb = draw.textbbox((0, 0), txt, font=font)
         tw = bb[2] - bb[0]
         draw.text(((s - tw) // 2, y), txt, fill=fill, font=font)
@@ -276,23 +264,23 @@ def _generar_sello_data_uri():
     _centrar(76, 'VALIDADO', f_top)
     _centrar(144, 'HAMBRE', f_mid)
     _centrar(184, 'CERO', f_mid)
-    _centrar(248, 'OFICIAL · MX', f_sub, fill=azul_suave)
+    _centrar(248, 'OFICIAL · MX', f_sub, fill=gris)
 
     img_final = img.resize((120, 120), Image.Resampling.LANCZOS)
     return _imagen_a_data_uri(img_final, formato='PNG')
 
 
 def _generar_qr_data_uri(texto_qr):
-    """Genera un código QR compacto con los metadatos de verificación del folio."""
+    """Genera un código QR nítido de mayor tamaño que redirige a la descarga del PDF."""
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=5,
-        border=1,
+        box_size=7,
+        border=2,
     )
     qr.add_data(texto_qr)
     qr.make(fit=True)
-    img = qr.make_image(fill_color='#1F2538', back_color='#FFFFFF').convert('RGB')
+    img = qr.make_image(fill_color='#111111', back_color='#FFFFFF').convert('RGB')
     return _imagen_a_data_uri(img, formato='PNG')
 
 
@@ -368,7 +356,7 @@ class ReciboPDFDonante(GeneradorPDFBase):
     """
     template_name = 'users/pdf/recibo_donante.html'
 
-    def construir_contexto(self, usuario, donaciones, periodo='todas'):
+    def construir_contexto(self, usuario, donaciones, periodo='todas', url_descarga=None):
         ahora = timezone.localtime(timezone.now())
         fecha_emision = ahora.strftime('%d/%m/%Y %H:%M')
         folio = f"HC-DON-{ahora.strftime('%Y%m%d')}-{usuario.pk:03d}"
@@ -411,10 +399,8 @@ class ReciboPDFDonante(GeneradorPDFBase):
                 'badge_class': self.clase_estado(d.estado),
             })
 
-        texto_qr = (
-            f"HAMBRE CERO | RECIBO DONANTE | {folio} | {razon_social} | "
-            f"Donaciones: {total_registros} | Peso: {self.formatear_peso(peso_total)} | {fecha_emision}"
-        )
+        # El QR apunta directamente a la URL de descarga del mismo documento PDF
+        texto_qr = url_descarga or f"http://127.0.0.1:8000/users/exportar-informe/?formato=pdf&periodo={periodo}"
         ctx = self.contexto_base(
             folio=folio,
             fecha_emision=fecha_emision,
@@ -431,11 +417,12 @@ class ReciboPDFDonante(GeneradorPDFBase):
             'peso_total_fmt': self.formatear_peso(peso_total),
             'total_aceptadas': total_aceptadas,
             'filas': filas,
+            'url_descarga': texto_qr,
         })
         return ctx
 
-    def generar(self, usuario, donaciones, periodo='todas'):
-        ctx = self.construir_contexto(usuario, list(donaciones), periodo=periodo)
+    def generar(self, usuario, donaciones, periodo='todas', url_descarga=None):
+        ctx = self.construir_contexto(usuario, list(donaciones), periodo=periodo, url_descarga=url_descarga)
         return self.html_a_pdf_bytes(self.renderizar_html(ctx))
 
 
@@ -444,11 +431,11 @@ class InformePDFReceptor(GeneradorPDFBase):
     Plantilla HTML -> PDF de 'Informe y Recibo de Gestión de Donaciones' para Receptor.
     Incluye ficha de organización, métricas de impacto, tabla detallada, lista de
     verificación sanitaria, marca de agua HAMBRE CERO, doble firma imaginaria
-    (Receptor + HAMBRE CERO), sello oficial y QR de trazabilidad.
+    (Receptor + HAMBRE CERO), sello oficial y QR que redirige a la descarga del PDF.
     """
     template_name = 'users/pdf/informe_receptor.html'
 
-    def construir_contexto(self, usuario, donaciones, periodo='todas'):
+    def construir_contexto(self, usuario, donaciones, periodo='todas', url_descarga=None):
         ahora = timezone.localtime(timezone.now())
         fecha_emision = ahora.strftime('%d/%m/%Y %H:%M')
         folio = f"HC-REC-{ahora.strftime('%Y%m%d')}-{usuario.pk:03d}"
@@ -493,10 +480,8 @@ class InformePDFReceptor(GeneradorPDFBase):
                 'badge_class': self.clase_estado(d.estado),
             })
 
-        texto_qr = (
-            f"HAMBRE CERO | INFORME RECEPTOR | {folio} | {nombre_org} | "
-            f"Aceptadas: {len(aceptadas_list)} | KG: {self.formatear_peso(peso_aceptado)} | {fecha_emision}"
-        )
+        # El QR apunta directamente a la URL de descarga del mismo documento PDF
+        texto_qr = url_descarga or f"http://127.0.0.1:8000/users/exportar-informe/?formato=pdf&periodo={periodo}"
         ctx = self.contexto_base(
             folio=folio,
             fecha_emision=fecha_emision,
@@ -517,19 +502,20 @@ class InformePDFReceptor(GeneradorPDFBase):
             'total_rechazadas': total_rechazadas,
             'filas': filas,
             'firma_receptor_uri': _generar_firma_data_uri('receptor'),
+            'url_descarga': texto_qr,
         })
         return ctx
 
-    def generar(self, usuario, donaciones, periodo='todas'):
-        ctx = self.construir_contexto(usuario, list(donaciones), periodo=periodo)
+    def generar(self, usuario, donaciones, periodo='todas', url_descarga=None):
+        ctx = self.construir_contexto(usuario, list(donaciones), periodo=periodo, url_descarga=url_descarga)
         return self.html_a_pdf_bytes(self.renderizar_html(ctx))
 
 
-def generar_pdf_donante(usuario, donaciones, periodo='todas'):
+def generar_pdf_donante(usuario, donaciones, periodo='todas', url_descarga=None):
     """Atajo para generar el Recibo de Donación en PDF para un Donante."""
-    return ReciboPDFDonante().generar(usuario, list(donaciones), periodo=periodo)
+    return ReciboPDFDonante().generar(usuario, list(donaciones), periodo=periodo, url_descarga=url_descarga)
 
 
-def generar_pdf_receptor(usuario, donaciones, periodo='todas'):
+def generar_pdf_receptor(usuario, donaciones, periodo='todas', url_descarga=None):
     """Atajo para generar el Informe y Recibo de Gestión en PDF para un Receptor."""
-    return InformePDFReceptor().generar(usuario, list(donaciones), periodo=periodo)
+    return InformePDFReceptor().generar(usuario, list(donaciones), periodo=periodo, url_descarga=url_descarga)

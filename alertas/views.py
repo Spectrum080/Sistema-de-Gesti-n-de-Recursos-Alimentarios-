@@ -1,5 +1,7 @@
-# Importa base64 para codificar imágenes de evidencia fotográfica en Python puro
-import base64
+# Importa os para validar extensiones de archivos de imagen
+import os
+# Importa Pillow para verificar integridad real de imágenes subidas
+from PIL import Image, UnidentifiedImageError
 # Importa expresiones regulares para extraer valores numéricos de las cantidades
 import re
 # Importa el paginador nativo de Django para dividir registros sin usar JavaScript
@@ -432,6 +434,33 @@ def cargarDonaciones(request):
         if not declaracion:
             errores.append('Debes aceptar la Declaración de Responsabilidad e Higiene para publicar la donación.')
 
+        # 7) Validación estricta de evidencia fotográfica (solo JPEG/PNG/WEBP reales y <= 5 MB)
+        archivo_imagen = request.FILES.get('imagen_evidencia_donacion') or request.FILES.get('imagen')
+        if archivo_imagen:
+            tipos_permitidos = {'image/jpeg', 'image/png', 'image/webp'}
+            extensiones_permitidas = {'.jpg', '.jpeg', '.png', '.webp'}
+            max_bytes = 5 * 1024 * 1024  # 5 MB
+            ext = os.path.splitext(archivo_imagen.name or '')[1].lower()
+            mime = (getattr(archivo_imagen, 'content_type', '') or '').lower()
+
+            if mime not in tipos_permitidos or ext not in extensiones_permitidas:
+                errores.append(
+                    'La evidencia fotográfica solo acepta imágenes válidas en formato JPG, PNG o WEBP.'
+                )
+            elif archivo_imagen.size > max_bytes:
+                errores.append(
+                    'La imagen supera el límite máximo permitido de 5 MB.'
+                )
+            else:
+                try:
+                    with Image.open(archivo_imagen) as img_check:
+                        img_check.verify()
+                    archivo_imagen.seek(0)
+                except (UnidentifiedImageError, OSError):
+                    errores.append(
+                        'El archivo seleccionado no es una imagen válida o está dañado.'
+                    )
+
         # Si existe al menos un error, rechaza el guardado y re-renderiza el formulario preservando datos
         if errores:
             form_data = {
@@ -483,18 +512,32 @@ def cargarDonaciones(request):
         )
         requiere_frio = tipo_de_conservacion in ('REFRIGERADO', 'CONGELADO')
 
-        # Recupera la fotografía subida (soporta el input de 67de301 y el anterior)
+        # La imagen se guarda únicamente como archivo físico en MEDIA_URL (sin duplicar Base64 en SQLite)
         evidencia_data_uri = ''
-        archivo_imagen = request.FILES.get('imagen_evidencia_donacion') or request.FILES.get('imagen')
-        if archivo_imagen:
-            mime_type = archivo_imagen.content_type or 'image/jpeg'
-            b64_contenido = base64.b64encode(archivo_imagen.read()).decode('ascii')
-            evidencia_data_uri = f"data:{mime_type};base64,{b64_contenido}"
-            archivo_imagen.seek(0)
 
         # Obtiene el centro de acopio principal y la categoría correspondiente
         centro = CentroAcopio.objects.first()
         categoria = CategoriaAlimento.objects.filter(clave=clasificacion).first()
+
+        # Mapea siglas o nombres de unidad a las opciones normalizadas del modelo Alimento
+        mapa_unidad_alimento = {
+            'kg': 'KILOGRAMO',
+            'kilogramo': 'KILOGRAMO',
+            'kilogramos': 'KILOGRAMO',
+            'l': 'LITRO',
+            'litro': 'LITRO',
+            'litros': 'LITRO',
+            'cajas': 'CAJA',
+            'caja': 'CAJA',
+            'porc': 'PORCION',
+            'porcion': 'PORCION',
+            'porciones': 'PORCION',
+            'pzas': 'UNIDAD',
+            'piezas': 'UNIDAD',
+            'unidad': 'UNIDAD',
+            'unidades': 'UNIDAD',
+        }
+        unidad_modelo = mapa_unidad_alimento.get(txt_unidad.strip().lower(), 'UNIDAD')
 
         # Crea el registro del alimento en el inventario del centro de acopio
         alimento = Alimento.objects.create(
@@ -503,6 +546,7 @@ def cargarDonaciones(request):
             clasificacion=clasificacion,
             tipo=tipo,
             cantidad=cantidad_num,
+            unidad_medida=unidad_modelo,
             peso_unitario_kg=1.0,
             fecha_caducidad=fecha_caducidad,
             requiere_refrigeracion=requiere_frio,
@@ -594,9 +638,14 @@ def mis_notificaciones(request):
     if request.method == 'POST':
         # Obtiene el tipo de acción enviado por el formulario oculto
         accion = request.POST.get('accion', '').strip()
-        # Si solicitó marcar todas sus notificaciones pendientes como leídas
+        # Si solicitó marcar todas sus notificaciones pendientes como leídas (respetando rol_destino)
         if accion == 'marcar_todas':
-            Notificacion.objects.filter(destiny=request.user, read=False).update(read=True)
+            qs_marcar = Notificacion.objects.filter(destiny=request.user, read=False)
+            if hasattr(request.user, 'donante'):
+                qs_marcar = qs_marcar.filter(rol_destino__in=['donante', 'general'])
+            elif hasattr(request.user, 'receptor'):
+                qs_marcar = qs_marcar.filter(rol_destino__in=['receptor', 'general'])
+            qs_marcar.update(read=True)
         # Si solicitó marcar como leída una notificación individual
         elif accion == 'marcar_leida':
             # Lee el identificador de la notificación seleccionada

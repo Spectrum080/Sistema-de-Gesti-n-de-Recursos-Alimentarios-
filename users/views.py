@@ -196,8 +196,10 @@ def configuracion(request):
         # Redirige de vuelta a configuración
         return redirect('configuracion')
 
-    # Muestra la plantilla de configuración
-    return render(request, 'users/configuracion.html')
+    # Muestra la plantilla de configuración con el estado real de cada preferencia
+    return render(request, 'users/configuracion.html', {
+        'notif_caducidad': request.session.get('notif_caducidad', True),
+    })
 
 # Verifica que telefono, dirección y razon social del usuario estén completos Y tengan formato válido
 def perfil_completo(user):
@@ -336,11 +338,18 @@ def exportar_informe(request):
 
     # Si el formato elegido es PDF, genera la plantilla formal correspondiente a cada rol
     if formato == 'pdf':
+        url_descarga_pdf = request.build_absolute_uri(
+            f"/users/exportar-informe/?formato=pdf&periodo={periodo}"
+        )
         if es_receptor:
-            pdf_bytes = generar_pdf_receptor(request.user, donaciones_qs, periodo=periodo)
+            pdf_bytes = generar_pdf_receptor(
+                request.user, donaciones_qs, periodo=periodo, url_descarga=url_descarga_pdf
+            )
             nombre_archivo = f"informe_gestion_receptor_{periodo}.pdf"
         else:
-            pdf_bytes = generar_pdf_donante(request.user, donaciones_qs, periodo=periodo)
+            pdf_bytes = generar_pdf_donante(
+                request.user, donaciones_qs, periodo=periodo, url_descarga=url_descarga_pdf
+            )
             nombre_archivo = f"recibo_donacion_hambre_cero_{periodo}.pdf"
 
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
@@ -603,12 +612,13 @@ ETIQUETAS_CONSERVACION = {
 def _puede_ver_kpis_receptor(user):
     if not user.is_authenticated:
         return False
+    if hasattr(user, 'donante') and not user.is_superuser:
+        return False
     if hasattr(user, 'receptor') or user.groups.filter(name__iexact='receptor').exists():
         return True
-    if getattr(user, 'rol', '').lower() == 'receptor' or user.is_superuser:
+    if getattr(user, 'rol', '').lower() == 'receptor' or user.is_superuser or user.is_staff:
         return True
-    # Respaldo si el usuario ya tiene historial o donaciones asignadas como receptor
-    return user.obtener_mi_historial_receptor().exists() or user.obtener_donaciones_para_receptor().exists()
+    return user.obtener_mi_historial_receptor().exists()
 
 
 @login_required

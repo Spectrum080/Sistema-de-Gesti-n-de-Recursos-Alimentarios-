@@ -9,7 +9,7 @@
     <title>{% block title %}Panel Principal - Hambre Cero{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}?v=20261201">
+    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}?v=20261204">
 </head>
 
 <body
@@ -257,9 +257,7 @@
                                 style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px 10px; margin-bottom:6px; border-bottom:1px solid #eef0f6;">
                                 <div>
                                     <div class="txt-principal" style="font-size:0.84rem; font-weight:800;">{{ request.user.username|default:"Usuario" }}</div>
-                                    <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">
-                                        {% if request.user.donante %}Donante{% elif request.user.receptor %}Receptor{% else %}Administrador{% endif %}
-                                    </div>
+                                    <div class="txt-secundario" style="font-size:0.72rem; font-weight:600;">{{ rol_etiqueta }}</div>
                                 </div>
                                 <label for="toggle-perfil-menu" class="txt-secundario" title="Cerrar menú"
                                     style="cursor:pointer; font-size:0.82rem; font-weight:700; padding:2px 6px;">✕</label>
@@ -362,7 +360,8 @@
                 {% endblock %}
 
                 <!-- TARJETAS DE MÉTRICAS -->
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-top:24px;">
+                <div
+                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-top:24px;">
                     <div class="caja-blanca"
                         style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
                         <div>
@@ -440,36 +439,48 @@
         <div class="caja-blanca"
             style="background:#ffffff; width:100%; max-width:380px; border-radius:20px; padding:28px; box-shadow:0 18px 40px rgba(15,17,26,0.25); box-sizing:border-box;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <h3 class="txt-principal" style="margin:0; font-size:1.15rem; font-weight:800; color:#2b3044;">Exportar Informe</h3>
+                <h3 class="txt-principal" style="margin:0; font-size:1.15rem; font-weight:800; color:#2b3044;">Exportar
+                    Informe</h3>
                 <label for="modal-exportar" class="txt-secundario"
                     style="cursor:pointer; font-weight:800; font-size:1.1rem; color:#6b7084;">✕</label>
             </div>
-            <p class="txt-secundario" style="font-size:0.82rem; color:#6b7084; margin:0 0 20px;">Selecciona el formato en el que deseas descargar el registro de donaciones:</p>
+            <p class="txt-secundario" style="font-size:0.82rem; color:#6b7084; margin:0 0 20px;">Selecciona el formato
+                en el que deseas descargar el registro de donaciones:</p>
 
             <form method="GET" action="{% url 'exportarInforme' %}">
                 <!-- Selección de formato de descarga -->
                 <label class="opcion-formato">
                     <div>
-                        <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Documento PDF (.pdf)</span>
-                        <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Recibo / Informe formal oficial de Hambre Cero</span>
+                        <span class="txt-principal"
+                            style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Documento PDF
+                            (.pdf)</span>
+                        <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Recibo / Informe formal
+                            oficial de Hambre Cero</span>
                     </div>
-                    <input type="radio" name="formato" value="pdf" checked style="width:18px; height:18px; accent-color:#7287fe; cursor:pointer;">
+                    <input type="radio" name="formato" value="pdf" checked
+                        style="width:18px; height:18px; accent-color:#7287fe; cursor:pointer;">
                 </label>
 
                 <label class="opcion-formato">
                     <div>
-                        <span class="txt-principal" style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Libro de Excel (.xlsx)</span>
-                        <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Formato oficial estructurado para gestión de base de datos</span>
+                        <span class="txt-principal"
+                            style="display:block; font-weight:700; font-size:0.88rem; color:#2b3044;">Libro de Excel
+                            (.xlsx)</span>
+                        <span class="txt-secundario" style="font-size:0.75rem; color:#6b7084;">Formato oficial
+                            estructurado para gestión de base de datos</span>
                     </div>
-                    <input type="radio" name="formato" value="xlsx" style="width:18px; height:18px; accent-color:#3345af; cursor:pointer;">
+                    <input type="radio" name="formato" value="xlsx"
+                        style="width:18px; height:18px; accent-color:#3345af; cursor:pointer;">
                 </label>
 
                 <!-- Selección de periodo de donaciones a incluir en el informe -->
                 <div style="margin-top:14px;">
-                    <label for="select-periodo-exportar" class="txt-principal" style="display:block; font-weight:700; font-size:0.8rem; color:#2b3044; margin-bottom:6px;">
+                    <label for="select-periodo-exportar" class="txt-principal"
+                        style="display:block; font-weight:700; font-size:0.8rem; color:#2b3044; margin-bottom:6px;">
                         Periodo a exportar:
                     </label>
-                    <select id="select-periodo-exportar" name="periodo" class="elem-gris txt-principal" style="width:100%; background:#f4f6fb; border:1.5px solid #e4e7f2; border-radius:12px; padding:10px 14px; font:600 0.84rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; outline:none; box-sizing:border-box;">
+                    <select id="select-periodo-exportar" name="periodo" class="elem-gris txt-principal"
+                        style="width:100%; background:#f4f6fb; border:1.5px solid #e4e7f2; border-radius:12px; padding:10px 14px; font:600 0.84rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; cursor:pointer; outline:none; box-sizing:border-box;">
                         <option value="todas" selected>Todas las donaciones</option>
                         <option value="semana">Recientes (última semana · 7 días)</option>
                         <option value="dia">Últimas (último 1 día · 24 hrs)</option>
@@ -477,10 +488,12 @@
                 </div>
 
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
-                    <label for="modal-exportar" class="elem-gris" style="padding:10px 18px; border-radius:10px; background:#f4f6fb; color:#6b7084; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                    <label for="modal-exportar" class="elem-gris"
+                        style="padding:10px 18px; border-radius:10px; background:#f4f6fb; color:#6b7084; font-weight:700; font-size:0.82rem; cursor:pointer;">
                         Cancelar
                     </label>
-                    <button type="submit" style="padding:10px 22px; border:none; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(114,135,254,0.35);">
+                    <button type="submit"
+                        style="padding:10px 22px; border:none; border-radius:10px; background:#7287fe; color:#ffffff; font:700 0.82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; box-shadow:0 6px 16px rgba(114,135,254,0.35);">
                         Confirmar
                     </button>
                 </div>
@@ -625,9 +638,13 @@
                         <div class="user-guide-card elem-gris">
                             <h4>Comprobantes PDF, Excel, KPIs y Accesibilidad</h4>
                             <ul>
-                                <li><strong>Exportar Informe:</strong> descarga <em>PDF oficial</em> (con marca de agua, firma, sello y QR) o <em>Libro de Excel (.xlsx)</em> listo para gestión de base de datos, filtrando por 1 día, semana o historial completo.</li>
-                                <li><strong>Panel KPIs:</strong> analiza tendencias por categoría, volumen en KG, urgencia por caducidad y cadena de frío.</li>
-                                <li><strong>Configuración:</strong> activa Modo Oscuro, Alto Contraste, tamaño de letra o desactiva alertas de caducidad según tus preferencias.</li>
+                                <li><strong>Exportar Informe:</strong> descarga <em>PDF oficial</em> (con marca de agua,
+                                    firma, sello y QR) o <em>Libro de Excel (.xlsx)</em> listo para gestión de base de
+                                    datos, filtrando por 1 día, semana o historial completo.</li>
+                                <li><strong>Panel KPIs:</strong> analiza tendencias por categoría, volumen en KG,
+                                    urgencia por caducidad y cadena de frío.</li>
+                                <li><strong>Configuración:</strong> activa Modo Oscuro, Alto Contraste, tamaño de letra
+                                    o desactiva alertas de caducidad según tus preferencias.</li>
                             </ul>
                         </div>
                     </div>
@@ -636,15 +653,16 @@
                 <!-- PESTAÑA 2: DOCUMENTACIÓN TÉCNICA (README.md) -->
                 <div id="panel-doc-tecnica" class="doc-tab-panel">
                     {% if documentacion_readme_html %}
-                        {{ documentacion_readme_html }}
+                    {{ documentacion_readme_html }}
                     {% else %}
-                        <p>No se encontró contenido de documentación técnica disponible.</p>
+                    <p>No se encontró contenido de documentación técnica disponible.</p>
                     {% endif %}
                 </div>
             </div>
 
             <div class="doc-modal-footer linea-divisoria">
-                <span class="txt-secundario" style="font-size:0.75rem;">© 2026 Hambre Cero · Documentación Oficial</span>
+                <span class="txt-secundario" style="font-size:0.75rem;">© 2026 Hambre Cero · Documentación
+                    Oficial</span>
                 <label for="modal-documentacion" class="doc-close-btn">Cerrar</label>
             </div>
         </div>
@@ -715,13 +733,13 @@
     </div>
 
     <script>
-    document.addEventListener('change', function (e) {
-        if (e.target.matches('.modal-toggle') && e.target.checked) {
-            document.querySelectorAll('.modal-toggle').forEach(function (cb) {
-                if (cb !== e.target) cb.checked = false;
-            });
-        }
-    });
+        document.addEventListener('change', function (e) {
+            if (e.target.matches('.modal-toggle') && e.target.checked) {
+                document.querySelectorAll('.modal-toggle').forEach(function (cb) {
+                    if (cb !== e.target) cb.checked = false;
+                });
+            }
+        });
     </script>
 </body>
 
