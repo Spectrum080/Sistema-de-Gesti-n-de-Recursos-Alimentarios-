@@ -38,6 +38,7 @@
             <input type="hidden" name="donacion_id" value="{{ d.raw_id }}">
             <input type="hidden" name="rol" value="receptor">
             <input type="hidden" name="categoria" value="{{ categoria_actual }}">
+            <input type="hidden" name="q" value="{{ busqueda_actual|default:'' }}">
             <input type="hidden" name="page" value="{{ page_obj.number }}">
 
             <label class="txt-secundario" style="display:block; font-size:0.75rem; font-weight:700; color:#6b7084; margin-bottom:6px;">Comentarios (opcional):</label>
@@ -67,14 +68,28 @@
                 {% endif %}
             </div>
 
-            <!-- Pie del modal con opción de Quitar Donación o Cancelar -->
-            <div class="linea-divisoria" style="display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid #edf0f7;">
-                <button type="submit" name="nuevo_estado" value="Eliminar" class="btn-opcion-estado" style="border:none; background:transparent; color:#e5484d; padding:8px 10px; border-radius:8px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
-                    Quitar Donación
-                </button>
-                <label for="modal-estado-{{ prefijo_modal }}-{{ d.raw_id }}" class="elem-gris" style="padding:9px 18px; border-radius:10px; background:#f4f6fb; color:#6b7084; font-weight:700; font-size:0.82rem; cursor:pointer;">
-                    Cancelar
-                </label>
+            <!-- Pie del modal con confirmación en CSS puro antes de eliminar definitivamente -->
+            <div class="linea-divisoria" style="padding-top:14px; border-top:1px solid #edf0f7;">
+                <input type="checkbox" id="confirm-del-{{ prefijo_modal }}-{{ d.raw_id }}" class="confirm-del-toggle" style="display:none;">
+                <div class="confirm-del-init" style="display:flex; justify-content:space-between; align-items:center;">
+                    <label for="confirm-del-{{ prefijo_modal }}-{{ d.raw_id }}" class="btn-opcion-estado" style="border:none; background:transparent; color:#e5484d; padding:8px 10px; border-radius:8px; font:700 0.8rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
+                        Quitar Donación
+                    </label>
+                    <label for="modal-estado-{{ prefijo_modal }}-{{ d.raw_id }}" class="elem-gris" style="padding:9px 18px; border-radius:10px; background:#f4f6fb; color:#6b7084; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                        Cancelar
+                    </label>
+                </div>
+                <div class="confirm-del-box" style="display:none; align-items:center; justify-content:space-between; gap:8px; background:#fde8e8; border:1px solid #f8b4b4; border-radius:10px; padding:10px 12px;">
+                    <span style="color:#9b1c1c; font-size:0.78rem; font-weight:700;">¿Eliminar definitivamente?</span>
+                    <div style="display:flex; gap:6px;">
+                        <label for="confirm-del-{{ prefijo_modal }}-{{ d.raw_id }}" style="padding:6px 12px; border-radius:8px; background:#ffffff; color:#475569; font:700 0.76rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
+                            No
+                        </label>
+                        <button type="submit" name="nuevo_estado" value="Eliminar" style="border:none; padding:6px 12px; border-radius:8px; background:#e5484d; color:#ffffff; font:700 0.76rem 'Plus Jakarta Sans',sans-serif; cursor:pointer;">
+                            Sí, eliminar
+                        </button>
+                    </div>
+                </div>
             </div>
         </form>
     </div>

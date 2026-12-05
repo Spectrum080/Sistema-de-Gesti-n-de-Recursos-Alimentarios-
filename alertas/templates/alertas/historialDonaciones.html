@@ -73,11 +73,13 @@
             <span class="txt-secundario" style="font-size: 0.82rem; font-weight: 600; color: #6b7084;">Total: {{ total_registros }} donaciones en tu historial</span>
         </div>
 
-        <!-- Formulario GET para filtrar por categoría directamente desde la vista de Python -->
+        <!-- Formulario GET para buscar por nombre/folio y filtrar por categoría directamente desde la vista de Python -->
         <form method="GET" action="{% url 'historialDonaciones' %}"
             style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0;">
             <!-- Mantiene el rol activo en la URL -->
             <input type="hidden" name="rol" value="{{ rol_actual }}">
+            <!-- Buscador por folio (#ID), alimento o donante -->
+            <input type="search" name="q" value="{{ busqueda_actual|default:'' }}" placeholder="Buscar alimento, donante o #folio..." class="elem-gris txt-principal" style="background: #ffffff; border: 1px solid #e4e7f2; border-radius: 12px; padding: 9px 12px; font: 600 0.84rem 'Plus Jakarta Sans', sans-serif; color: #2b3044; min-width: 210px; outline: none;">
             <!-- Etiqueta descriptiva del filtro -->
             <span class="txt-secundario" style="font-size: 0.8rem; font-weight: 700; color: #6b7084;">Categoría:</span>
             <!-- Selector con las categorías válidas del centro de acopio -->
@@ -247,7 +249,7 @@
 
         <div style="display: flex; align-items: center; gap: 8px;">
             {% if page_obj.has_previous %}
-            <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ page_obj.previous_page_number }}"
+            <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&q={{ busqueda_actual|urlencode }}&page={{ page_obj.previous_page_number }}"
                 class="elem-gris"
                 style="text-decoration: none; border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; padding: 8px 14px; border-radius: 10px; font: 700 0.8rem 'Plus Jakarta Sans', sans-serif;">
                 Anterior
@@ -266,7 +268,7 @@
                 {{ num }}
             </span>
             {% else %}
-            <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ num }}" class="elem-gris"
+            <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&q={{ busqueda_actual|urlencode }}&page={{ num }}" class="elem-gris"
                 style="display: grid; place-items: center; text-decoration: none; border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; width: 36px; height: 36px; border-radius: 10px; font: 700 0.82rem 'Plus Jakarta Sans', sans-serif;">
                 {{ num }}
             </a>
@@ -274,7 +276,7 @@
             {% endfor %}
 
             {% if page_obj.has_next %}
-            <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&page={{ page_obj.next_page_number }}"
+            <a href="?rol={{ rol_actual }}&categoria={{ categoria_actual }}&q={{ busqueda_actual|urlencode }}&page={{ page_obj.next_page_number }}"
                 class="elem-gris"
                 style="text-decoration: none; border: 1px solid #e4e7f2; background: #f4f6fb; color: #2b3044; padding: 8px 14px; border-radius: 10px; font: 700 0.8rem 'Plus Jakarta Sans', sans-serif;">
                 Siguiente

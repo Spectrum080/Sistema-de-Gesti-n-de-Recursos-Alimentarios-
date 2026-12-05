@@ -9,7 +9,7 @@
     <title>{% block title %}Panel Principal - Hambre Cero{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}?v=20261204">
+    <link rel="stylesheet" href="{% static 'users/css/styles.css' %}?v=20261204c">
 </head>
 
 <body
@@ -315,74 +315,35 @@
             <!-- PANEL DE CONTENIDO PRINCIPAL -->
             <main class="main-content">
                 {% block contenido %}
-                {% block encabezado_contenido %}
-                <div class="linea-divisoria"
-                    style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; padding-bottom:20px; border-bottom:1px solid #eef0f6;">
-                    <div>
-                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:6px;">
-                            <h1 class="txt-principal"
-                                style="font-size:1.85rem; font-weight:800; margin:0; color:#1e293b;">Panel General de
-                                Donaciones</h1>
-                            <span
-                                style="background:#eff2fe; color:#7287fe; font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:999px;">En
-                                Curso</span>
-                        </div>
-                        <p class="txt-secundario" style="font-size:0.88rem; color:#64748b; margin:0;">Supervisión de
-                            entregas de alimentos, inventario y caducidades en tiempo real.</p>
-                    </div>
-
-                    <!-- Botones Superiores -->
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <label for="modal-exportar" class="btn-exportar"
-                            style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#1e293b; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 2px 8px rgba(60,70,120,0.04);">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                            </svg>
-                            Exportar Informe
-                        </label>
-
-                        {% if not mostrar_menu_receptor %}
-                        <a href="{% url 'cargarDonaciones' %}"
-                            style="background:#7287fe; border:none; border-radius:12px; padding:11px 20px; font:700 0.85rem 'Plus Jakarta Sans',sans-serif; color:#ffffff; text-decoration:none; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(114,135,254,0.3);">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                            Nueva Donación
-                        </a>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endblock %}
+                {% block encabezado_contenido %}{% endblock %}
 
                 <!-- TARJETAS DE MÉTRICAS -->
                 <div
-                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-top:24px;">
+                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-top:0;">
+                    <!-- Tarjeta 1: Donaciones (Paquete / Caja de alimento 3D) -->
                     <div class="caja-blanca"
-                        style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
+                        style="background:#ffffff; border-radius:16px; padding:20px 22px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
                         <div>
                             <span class="txt-secundario"
                                 style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Donaciones</span>
                             <span id="metrica-total-donaciones" class="txt-principal"
                                 style="font-size:2rem; font-weight:800; color:#1e293b;">{{ total_donaciones|default:"0" }}</span>
                         </div>
-                        <div
-                            style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2">
-                                <path
-                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
-                                </path>
+                        <div title="Total de donaciones"
+                            style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg, #eef0ff 0%, #dfe4ff 100%); display:grid; place-items:center; color:#4f5ce8; flex-shrink:0;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                                <path d="m3.3 7 8.7 5 8.7-5"></path>
+                                <path d="M12 22V12"></path>
+                                <path d="m7.5 4.27 9 5.15"></path>
                             </svg>
                         </div>
                     </div>
 
+                    <!-- Tarjeta 2: Peso Acumulado (Pesa / Báscula en KG) -->
                     <div class="caja-blanca"
-                        style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
+                        style="background:#ffffff; border-radius:16px; padding:20px 22px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
                         <div>
                             <span class="txt-secundario"
                                 style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Peso
@@ -390,18 +351,21 @@
                             <span id="metrica-peso-total" class="txt-principal"
                                 style="font-size:2rem; font-weight:800; color:#1e293b;">{{ peso_total|default:"0 KG" }}</span>
                         </div>
-                        <div
-                            style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="12 6 12 12 16 14"></polyline>
+                        <div title="Peso acumulado en kilogramos"
+                            style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); display:grid; place-items:center; color:#0284c7; flex-shrink:0;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="5" r="3"></circle>
+                                <path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"></path>
+                                <path d="M9.5 14.5h5"></path>
+                                <path d="M12 12v5"></path>
                             </svg>
                         </div>
                     </div>
 
+                    <!-- Tarjeta 3: Estatus (Escudo verificado de estado operativo) -->
                     <div class="caja-blanca"
-                        style="background:#ffffff; border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
+                        style="background:#ffffff; border-radius:16px; padding:20px 22px; box-shadow:0 6px 20px rgba(60,70,120,0.05); display:flex; align-items:center; justify-content:space-between;">
                         <div>
                             <span class="txt-secundario"
                                 style="display:block; font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Estatus</span>
@@ -410,12 +374,12 @@
                                 {{ estatus|default:"ACTIVO" }}
                             </span>
                         </div>
-                        <div
-                            style="width:48px; height:48px; border-radius:14px; background:#eff2fe; display:grid; place-items:center; color:#7287fe;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        <div title="Estatus operativo del panel"
+                            style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); display:grid; place-items:center; color:#15803d; flex-shrink:0;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="m9 12 2 2 4-4"></path>
                             </svg>
                         </div>
                     </div>
@@ -731,16 +695,6 @@
             </div>
         </div>
     </div>
-
-    <script>
-        document.addEventListener('change', function (e) {
-            if (e.target.matches('.modal-toggle') && e.target.checked) {
-                document.querySelectorAll('.modal-toggle').forEach(function (cb) {
-                    if (cb !== e.target) cb.checked = false;
-                });
-            }
-        });
-    </script>
 </body>
 
 </html>

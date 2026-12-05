@@ -19,6 +19,7 @@
             <input type="hidden" name="donacion_id" value="{{ d.raw_id }}">
             <input type="hidden" name="rol" value="receptor">
             <input type="hidden" name="categoria" value="{{ categoria_actual }}">
+            <input type="hidden" name="q" value="{{ busqueda_actual|default:'' }}">
             <input type="hidden" name="page" value="{{ page_obj.number }}">
 
             <textarea name="feedback" rows="4" placeholder="Ej. Se aceptó en óptimo estado / Se corrigió el estatus..." class="elem-gris txt-principal" style="width:100%; border:1.5px solid #e4e7f2; border-radius:12px; padding:12px 14px; font:600 0.85rem 'Plus Jakarta Sans',sans-serif; color:#2b3044; box-sizing:border-box; resize:vertical; margin-bottom:18px; outline:none;">{{ d.feedback }}</textarea>

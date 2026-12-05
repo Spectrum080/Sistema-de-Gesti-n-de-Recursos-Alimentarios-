@@ -80,7 +80,7 @@ def _es_rol_receptor(request):
 
 
 # Función que obtiene y filtra las donaciones respetando el encapsulamiento de cada rol
-def _obtener_lista_donaciones(request, modo='consulta', categoria='TODAS', es_receptor=False):
+def _obtener_lista_donaciones(request, modo='consulta', categoria='TODAS', es_receptor=False, busqueda=''):
     # Si el usuario está autenticado, aplica los métodos encapsulados del modelo Usuario
     if request.user.is_authenticated:
         # Si se consulta el historial del receptor, obtiene solo las gestionadas por esa cuenta
@@ -96,8 +96,11 @@ def _obtener_lista_donaciones(request, modo='consulta', categoria='TODAS', es_re
     else:
         queryset = []
 
-    # Cuenta el total de registros antes de aplicar el filtro de categoría
+    # Cuenta el total de registros antes de aplicar el filtro de categoría o búsqueda
     total_general = len(queryset)
+    # Normaliza texto de búsqueda (permite buscar por folio #001, alimento, donante o categoría)
+    termino = (busqueda or '').strip().lower()
+    termino_sin_numeral = termino.lstrip('#')
     # Inicializa la lista de diccionarios formateados para la plantilla HTML
     donaciones = []
 
@@ -116,6 +119,22 @@ def _obtener_lista_donaciones(request, modo='consulta', categoria='TODAS', es_re
             or (d.usuario_donante.username if d.usuario_donante else None)
             or (d.donante.username if d.donante else 'Donante General')
         )
+        alimento_txt = d.alimento.nombre if d.alimento else 'Alimento'
+        clasificacion_txt = d.alimento.get_clasificacion_display() if d.alimento else 'Otro'
+        folio_str = f"{d.id:03d}"
+
+        # Si hay búsqueda por nombre/folio/donante, descarta registros que no coincidan
+        if termino:
+            coincide = (
+                termino in alimento_txt.lower()
+                or termino in donante_txt.lower()
+                or termino in clasificacion_txt.lower()
+                or termino_sin_numeral in folio_str
+                or termino_sin_numeral == str(d.id)
+            )
+            if not coincide:
+                continue
+
         # Formatea la fecha de caducidad en día/mes/año
         caducidad_txt = (
             d.fecha_caducidad.strftime('%d/%m/%Y')
@@ -128,11 +147,11 @@ def _obtener_lista_donaciones(request, modo='consulta', categoria='TODAS', es_re
         )
         # Agrega el diccionario con todos los atributos encapsulados para la vista HTML
         donaciones.append({
-            'id': f"{d.id:03d}",
+            'id': folio_str,
             'raw_id': d.id,
             'donante': donante_txt,
-            'alimento': d.alimento.nombre if d.alimento else 'Alimento',
-            'clasificacion': d.alimento.get_clasificacion_display() if d.alimento else 'Otro',
+            'alimento': alimento_txt,
+            'clasificacion': clasificacion_txt,
             'clasificacion_clave': clave_cat,
             'cantidad': d.cantidad,
             'peso': f"{float(d.peso_kg):g} kg" if d.peso_kg else '1 kg',
@@ -240,6 +259,8 @@ def consultarDonaciones(request):
     rol_actual = 'receptor' if es_receptor else 'donante'
     # Lee la categoría seleccionada en el filtro superior
     categoria_actual = request.GET.get('categoria') or request.POST.get('categoria') or 'TODAS'
+    # Lee el término de búsqueda por nombre/folio/donante
+    busqueda_actual = limpiar_texto_seguro(request.GET.get('q') or request.POST.get('q') or '', max_len=80)
     # Lee el número de página actual
     pagina_actual = request.GET.get('page') or request.POST.get('page') or 1
 
@@ -248,9 +269,9 @@ def consultarDonaciones(request):
         redir = _procesar_accion_receptor(request)
         if redir:
             return redir
-        # Redirige a la misma página y categoría tras procesar la acción en Python
+        # Redirige a la misma página, categoría y búsqueda tras procesar la acción en Python
         return redirect(
-            f"/alertas/consultarDonaciones/?rol={rol_actual}&categoria={categoria_actual}&page={pagina_actual}"
+            f"/alertas/consultarDonaciones/?rol={rol_actual}&categoria={categoria_actual}&q={busqueda_actual}&page={pagina_actual}"
         )
 
     # Obtiene la lista de donaciones respetando el encapsulamiento del rol activo
@@ -259,6 +280,7 @@ def consultarDonaciones(request):
         modo='consulta',
         categoria=categoria_actual,
         es_receptor=es_receptor,
+        busqueda=busqueda_actual,
     )
     # Pagina los resultados de 5 en 5 usando Paginator de Django
     paginator = Paginator(donaciones_filtradas, 5)
@@ -272,6 +294,7 @@ def consultarDonaciones(request):
         'total_registros': len(donaciones_filtradas),
         'total_general': total_general,
         'categoria_actual': categoria_actual,
+        'busqueda_actual': busqueda_actual,
         'rol_actual': rol_actual,
         'es_receptor': es_receptor,
     })
@@ -285,10 +308,16 @@ def historialDonaciones(request):
     # Un donante no tiene acceso al historial de receptores
     if not es_receptor:
         return redirect('/alertas/consultarDonaciones/?rol=donante')
+    # Si el receptor tiene perfil incompleto, lo redirige a Mi Perfil también en GET
+    redir = _redirigir_si_perfil_incompleto(request, es_receptor=True)
+    if redir:
+        return redir
     # Define la etiqueta de rol para conservarla en la navegación
     rol_actual = 'receptor' if es_receptor else 'donante'
     # Obtiene la categoría filtrada por GET o POST
     categoria_actual = request.GET.get('categoria') or request.POST.get('categoria') or 'TODAS'
+    # Obtiene el término de búsqueda por nombre/folio/donante
+    busqueda_actual = limpiar_texto_seguro(request.GET.get('q') or request.POST.get('q') or '', max_len=80)
     # Obtiene el número de página actual por GET o POST
     pagina_actual = request.GET.get('page') or request.POST.get('page') or 1
 
@@ -298,7 +327,7 @@ def historialDonaciones(request):
         if redir:
             return redir
         return redirect(
-            f"/alertas/historialDonaciones/?rol={rol_actual}&categoria={categoria_actual}&page={pagina_actual}"
+            f"/alertas/historialDonaciones/?rol={rol_actual}&categoria={categoria_actual}&q={busqueda_actual}&page={pagina_actual}"
         )
 
     # Consulta únicamente el historial de donaciones aceptadas, rechazadas o reservadas por este receptor
@@ -307,6 +336,7 @@ def historialDonaciones(request):
         modo='historial',
         categoria=categoria_actual,
         es_receptor=True,
+        busqueda=busqueda_actual,
     )
     # Divide el historial en páginas de 5 registros con Django Paginator
     paginator = Paginator(donaciones_filtradas, 5)
@@ -320,6 +350,7 @@ def historialDonaciones(request):
         'total_registros': len(donaciones_filtradas),
         'total_general': total_general,
         'categoria_actual': categoria_actual,
+        'busqueda_actual': busqueda_actual,
         'rol_actual': rol_actual,
         'es_receptor': es_receptor,
     })

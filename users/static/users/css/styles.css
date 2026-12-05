@@ -400,16 +400,16 @@ body {
 /* Contenido principal */
 .main-content {
     flex: 1;
-    padding: 36px 44px 28px;
+    padding: 20px 36px 16px;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 18px;
 }
 
 /* Pie de página centrado en la parte inferior del área principal */
 .main-footer {
     margin-top: auto;
-    padding: 20px 32px 26px;
+    padding: 14px 32px 16px;
     text-align: center;
     font-size: 0.78rem;
     color: var(--text-muted);
@@ -1021,6 +1021,23 @@ body.modo-oscuro .hc-pill-green  { background: rgba(16, 185, 129, 0.2) !importan
 body.modo-oscuro .hc-pill-red    { background: rgba(239, 68, 68, 0.2) !important; color: #fca5a5 !important; }
 body.modo-oscuro .hc-pill-sky    { background: rgba(14, 165, 233, 0.2) !important; color: #7dd3fc !important; }
 body.modo-oscuro .hc-pill-purple { background: rgba(139, 92, 246, 0.2) !important; color: #ddd6fe !important; }
+
+.confirm-del-toggle:checked ~ .confirm-del-init {
+    display: none !important;
+}
+
+.confirm-del-toggle:checked ~ .confirm-del-box {
+    display: flex !important;
+}
+
+body.modo-oscuro .confirm-del-box {
+    background: rgba(229, 72, 77, 0.16) !important;
+    border-color: rgba(229, 72, 77, 0.45) !important;
+}
+
+body.modo-oscuro .confirm-del-box span {
+    color: #fca5a5 !important;
+}
 
 /* Alto contraste */
 body.alto-contraste header,

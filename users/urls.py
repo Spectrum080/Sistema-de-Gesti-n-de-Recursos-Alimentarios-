@@ -5,7 +5,7 @@ from . import views
 
 urlpatterns = [
     # Autenticación y registro de usuarios (ruta corregida /users/signup/ con redirección compatible desde /users/Sing_up/)
-    path('login/', auth_views.LoginView.as_view(template_name='users/login.html'), name='login'),
+    path('login/', views.HambreCeroLoginView.as_view(), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('signup/', views.Sing_up, name='Sing_up'),
     path('Sing_up/', RedirectView.as_view(pattern_name='Sing_up', permanent=False)),

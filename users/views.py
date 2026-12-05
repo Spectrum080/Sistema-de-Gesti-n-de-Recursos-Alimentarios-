@@ -6,6 +6,7 @@ from datetime import timedelta
 # Funciones y herramientas de Django
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from django.db.models import Sum, Q, Count
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
@@ -29,6 +30,21 @@ from .validators import (
 
 # Modelos de alertas y donaciones
 from alertas.models import Notificacion, Alimento, Donacion
+
+# Vista de inicio de sesión que respeta la casilla "Recordarme"
+class HambreCeroLoginView(LoginView):
+    template_name = 'users/login.html'
+
+    def form_valid(self, form):
+        remember_me = self.request.POST.get('remember_me') == 'on'
+        if not remember_me:
+            # La sesión caduca al cerrar el navegador si desmarcó "Recordarme"
+            self.request.session.set_expiry(0)
+        else:
+            # Sesión persistente de 14 días si dejó marcado "Recordarme"
+            self.request.session.set_expiry(1209600)
+        return super().form_valid(form)
+
 
 # Calcula las métricas del dashboard respetando el encapsulamiento del rol activo
 def _obtener_contexto_dashboard(request, es_receptor=False):
